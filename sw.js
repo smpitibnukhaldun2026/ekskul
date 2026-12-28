@@ -1,7 +1,7 @@
 /* Service worker Appweb Ekskul.
  * Naikkan VERSION setiap kali Anda mengubah berkas aplikasi, supaya pengguna
  * mendapat pemberitahuan "Versi baru tersedia". */
-const VERSION = '2.5.0-pwa.3';
+const VERSION = '2.6.0-pwa.1';
 const APP_CACHE = 'ekskul-app-' + VERSION;
 const CDN_CACHE = 'ekskul-cdn-v1';
 const MEREK_CACHE = 'ekskul-merek'; // diisi js/merek.js: ikon & manifest pilihan Koordinator

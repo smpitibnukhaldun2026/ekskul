@@ -1,4 +1,4 @@
-# Appweb Ekskul — PWA (V2.5.0)
+# Appweb Ekskul — PWA (V2.6.0)
 
 Frontend PWA di GitHub Pages + backend Google Apps Script + Google Sheets.
 
@@ -13,7 +13,7 @@ Frontend PWA di GitHub Pages + backend Google Apps Script + Google Sheets.
 - `backend-gas/` : backend Apps Script, **satu berkas per bagian** (lihat tabel di bawah)
 - `vercel.json` : hanya dipakai bila deploy ke Vercel
 
-## 1. Backend (20 berkas)
+## 1. Backend (21 berkas)
 Setiap bagian ada di berkasnya sendiri, jadi perubahan cukup di satu berkas.
 
 | Berkas | Isi |
@@ -27,6 +27,7 @@ Setiap bagian ada di berkasnya sendiri, jadi perubahan cukup di satu berkas.
 | `HakAkses.gs` | izin per peran dan penyaringan data |
 | `Auth.gs` | login sandi/Google, pendaftaran pembina, reset sandi |
 | `Akun.gs`, `Impor.gs` | akun pengguna, impor Excel |
+| `SandiSiswa.gs` | salinan sandi siswa (tersandi) untuk Koordinator |
 | `Ekskul.gs`, `Presensi.gs`, `Honor.gs`, `Penilaian.gs`, `Anggaran.gs`, `Pengaturan.gs` | fitur aplikasi |
 | `Sinkron.gs` | data yang dikirim ke aplikasi |
 | `Setup.gs` | `setupAppEnvironment` |
@@ -41,9 +42,12 @@ Setiap bagian ada di berkasnya sendiri, jadi perubahan cukup di satu berkas.
 5. **Terapkan > Deployment baru > Aplikasi web**. Jalankan sebagai: **Saya**. Akses: **Siapa saja**. Salin URL `/exec`.
 
 **Memperbarui dari V2.4.0 (spreadsheet yang sama)**
-1. Ganti isi `Kode.gs` dan `MasterData.gs`, tambahkan 18 berkas lainnya.
+1. Ganti isi `Kode.gs` dan `MasterData.gs`, tambahkan 19 berkas lainnya.
 2. Jalankan `setupAppEnvironment` sekali (izin baru + kolom yang belum ada). Data tidak diubah. Bila akun Koordinator masih bersandi `123456`, sandinya diganti dan sandi baru tampil di Log.
 3. **Terapkan > Kelola deployment > Edit > Versi baru**. URL `/exec` tetap; pengguna tidak perlu login ulang.
+
+**Memperbarui dari V2.5.0**
+Ganti isi `Kode.gs`, `Config.gs`, `Akun.gs`, `Impor.gs`, `Auth.gs`, `MasterData.gs`, tambahkan `SandiSiswa.gs`, lalu deploy **Versi baru**. Setup tidak perlu dijalankan ulang.
 
 **Pindah ke spreadsheet baru** → lihat bagian *Migrasi* di bawah.
 
@@ -88,7 +92,7 @@ Catatan:
 - Nama dan kelas diubah di Master Data, bukan di aplikasi ekskul.
 - Siswa yang lulus atau keluar dinonaktifkan; pendaftaran, presensi, dan nilainya tetap tersimpan.
 - Sinkron harian (sekitar pukul 03.00) hanya memperbarui. Akun baru dibuat saat Koordinator menekan **Sinkronkan sekarang**, supaya kata sandinya bisa dibagikan.
-- Akun Kepsek, Kesiswaan, dan Pembina tetap dibuat Koordinator. Isi emailnya (tombol **Email** di daftar akun), sama dengan email di Master Data, agar bisa masuk dengan SSO.
+- Akun Kepsek, Kesiswaan, dan Pembina tetap dibuat Koordinator. Isi emailnya (tombol **Atur Google** di daftar akun), sama dengan email di Master Data, agar bisa masuk dengan SSO.
 
 ## Awal tahun ajaran
 1. Koordinator > **Pendaftaran Peserta** > **Mulai Tahun Ajaran Baru**. Pendaftaran terbuka dan semua siswa memilih ekskul lagi.
@@ -107,7 +111,7 @@ Cocok bila ekskul sudah berjalan dan siswa sudah memilih sebelum aplikasi dipaka
 3. Klik **Import Peserta** (butuh internet). Server menempatkan siswa ke tahun ajaran aktif, mengambil nama dan kelas dari akun siswa (Master Data), dan melewati siswa yang sudah punya ekskul tahun ini. Hasilnya ditampilkan beserta alasan tiap baris yang dilewati.
 4. Klik **Tutup Portal** agar siswa tidak mengganti pilihannya sendiri. Admin tetap bisa memindahkan siswa lewat tombol ubah.
 
-Siswa masuk dengan NIS/NISN dan kata sandi dari admin. Bila lupa, Koordinator menekan **Sandi** di baris akunnya (Master Ekskul & Akun): sandi baru tampil sekali dan sandi lama langsung tidak berlaku.
+Siswa masuk dengan NIS/NISN dan kata sandi dari admin. Bila lupa: **Master Ekskul & Akun** → pilih kelas → **Lihat sandi siswa** atau **Unduh Excel**. **Sandi baru** mengganti sandi satu siswa dan mengeluarkan perangkat yang memakai sandi lama.
 
 ## Persentase kehadiran per ekskul per bulan (laporan akhir semester)
 Daftar Hadir → tab **Persentase per Bulan (Laporan Semester)**. Wali kelas melihatnya di halaman Wali Kelas, khusus kelasnya.
@@ -129,6 +133,7 @@ Buka Daftar Hadir → tab Presensi Guru / Pembina → kartu **Rekap honor pembin
 ## Keamanan
 - Rahasia (kunci sesi `HMAC_SECRET`, kunci API Master Data, `GOOGLE_CLIENT_ID`) hanya di **Properti Skrip**, tidak di kode, sheet, log, atau balasan ke browser. `js/config.js` hanya berisi alamat `/exec` dan Client ID (publik).
 - Sandi disimpan sebagai hash bergaram yang dihitung berulang (`v2$…` di kolom `Password_Hash`). Isi kolom itu tidak bisa dipakai untuk masuk. Hash versi lama otomatis diganti saat pemiliknya login.
+- Khusus siswa, ada salinan sandi tersandi di sheet `Sandi_Siswa` agar Koordinator bisa melihatnya lagi. Kunci pembukanya (`ARSIP_SECRET`) hanya di Properti Skrip; jangan dihapus. Salinan ini tidak ikut sinkron. Sandi guru dan pegawai tidak pernah disalin.
 - Salah sandi 5 kali untuk satu akun → akun dikunci 15 menit.
 - Sandi kosong atau mudah ditebak (mis. `123456`) saat membuat/mengimpor akun diganti sandi acak yang tampil sekali.
 - Reset sandi oleh Koordinator langsung mengeluarkan perangkat yang masih login dengan sandi lama.

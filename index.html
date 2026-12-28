@@ -26,6 +26,15 @@
   <script src="./js/pwa.js"></script>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-700">
+  <!-- Tampil saat kembali dari login SSO, agar halaman login tidak sempat terlihat selama kode diperiksa. -->
+  <div id="ssoProses" class="sso-proses" role="status">
+    <div>
+      <span class="sso-putar" aria-hidden="true"></span>
+      <strong>Memeriksa login Anda</strong>
+      <span>Biasanya 3 sampai 10 detik. Jangan tutup halaman ini.</span>
+    </div>
+  </div>
+  <script>if (location.search.indexOf('sso_kode=') > -1) document.documentElement.classList.add('sso-berjalan');</script>
 
   <div id="pwaBar" class="no-print pwa-bar" role="status" hidden></div>
 
@@ -3174,11 +3183,180 @@
       showToast(status === 'Aktif' ? u.nama + ' sekarang bisa masuk sebagai pembina.' : 'Pendaftaran ' + u.nama + ' ditolak.', status === 'Aktif' ? 'success' : 'info');
     }
 
+    /* ---------- Daftar akun: filter, halaman, dan sandi siswa ---------- */
+    const AKUN_PER_HAL = 25;
+    const akunF = { grup: 'semua', cari: '', hal: 1 };
+    let sandiSiswa = null; // hanya di memori halaman ini; tidak pernah ditulis ke perangkat
+
+    const kelasAkun = u => String(u.kelas || '-').trim();
+    const daftarAkunAktif = () => (state.usersList || []).filter(u => u.status !== 'Menunggu');
+
+    function pilihanGrupAkun() {
+      const semua = daftarAkunAktif(), siswa = semua.filter(u => u.peran === 'Peserta');
+      const kelas = [...new Set(siswa.map(kelasAkun))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+      if (akunF.grup.startsWith('kelas:') && !kelas.includes(akunF.grup.slice(6))) akunF.grup = 'semua';
+      const opsi = (v, t, n) => `<option value="${mdEsc(v)}" ${akunF.grup === v ? 'selected' : ''}>${mdEsc(t)} (${n})</option>`;
+      return opsi('semua', 'Semua akun', semua.length) + opsi('pegawai', 'Guru dan pegawai', semua.length - siswa.length) + opsi('siswa', 'Semua siswa', siswa.length) +
+        (kelas.length ? `<optgroup label="Per kelas">${kelas.map(k => opsi('kelas:' + k, k === '-' ? 'Tanpa kelas' : 'Kelas ' + k, siswa.filter(u => kelasAkun(u) === k).length)).join('')}</optgroup>` : '');
+    }
+
+    function akunTersaring() {
+      const g = akunF.grup, cari = kunciNama(akunF.cari);
+      return daftarAkunAktif().filter(u => {
+        const siswa = u.peran === 'Peserta';
+        if (g === 'pegawai' ? siswa : g !== 'semua' && !siswa) return false;
+        if (g.startsWith('kelas:') && kelasAkun(u) !== g.slice(6)) return false;
+        return !cari || kunciNama(u.nama).includes(cari) || kunciNama(u.username).includes(cari);
+      }).sort((a, b) => (a.peran === 'Peserta') - (b.peran === 'Peserta') || (a.peran === 'Peserta' ? kelasAkun(a).localeCompare(kelasAkun(b), 'id', { numeric: true }) : 0) || String(a.nama).localeCompare(String(b.nama), 'id'));
+    }
+
+    function daftarAkunHTML() {
+      const aktif = kunciNama((getAuthSession() || {}).username), list = akunTersaring();
+      const jmlHal = Math.max(1, Math.ceil(list.length / AKUN_PER_HAL));
+      akunF.hal = Math.min(Math.max(1, akunF.hal), jmlHal);
+      const awal = (akunF.hal - 1) * AKUN_PER_HAL, tampil = list.slice(awal, awal + AKUN_PER_HAL);
+      const belum = sandiSiswa ? list.filter(u => u.peran === 'Peserta' && !sandiSiswa[u.username]).length : 0;
+      const kosong = state.usersList.length ? 'Tidak ada akun yang cocok dengan filter ini.' : 'Belum ada akun yang dimuat. Klik <strong>Sinkron Data</strong> di atas atau <strong>+ Tambah Akun</strong>.';
+      return `
+        ${belum ? `<div class="akun-belum">
+          <p><strong>${belum} siswa belum punya salinan sandi.</strong> Akunnya dibuat sebelum fitur ini ada, jadi sandinya tidak bisa ditampilkan. Punya Excel akun yang dulu diunduh? Pakai pilihan pertama supaya sandi siswa tidak berubah.</p>
+          <div>
+            <label class="akun-tombol">Ambil dari Excel lama<input type="file" accept=".xlsx,.xls,.csv" onchange="ambilSandiExcel(event)" hidden /></label>
+            <button type="button" class="akun-tombol polos" onclick="konfirmasiSandiMassal()">Buat sandi baru untuk ${belum} siswa</button>
+          </div>
+        </div>` : ''}
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 border-y border-slate-200">
+              <tr><th class="py-3 px-4">Username / NIS</th><th class="py-3 px-4">Nama lengkap</th><th class="py-3 px-4">Peran</th><th class="py-3 px-4">Kelas / unit</th>${sandiSiswa ? '<th class="py-3 px-4">Kata sandi</th>' : ''}<th class="py-3 px-4 text-right">Aksi</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${tampil.map(u => {
+                const siswa = u.peran === 'Peserta', un = mdEsc(u.username);
+                return `
+                <tr>
+                  <td class="py-2 px-4 font-mono font-semibold text-slate-700">${un}</td>
+                  <td class="py-2 px-4 font-bold text-slate-800">${mdEsc(u.nama)}</td>
+                  <td class="py-2 px-4"><span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold text-[11px]">${mdEsc(siswa ? 'Siswa' : u.peran)}</span>${u.status && u.status !== 'Aktif' ? ` <span class="text-[11px] font-semibold text-rose-700">${mdEsc(u.status)}</span>` : ''}</td>
+                  <td class="py-2 px-4 text-slate-500">${mdEsc(u.kelas && u.kelas !== '-' ? u.kelas : (u.ekskulId || '-'))}</td>
+                  ${sandiSiswa ? `<td class="py-2 px-4 akun-sandi">${!siswa ? '<span>Tidak ditampilkan</span>' : sandiSiswa[u.username] ? `<strong>${mdEsc(sandiSiswa[u.username])}</strong>` : '<span>Belum ada salinan</span>'}</td>` : ''}
+                  <td class="py-2 px-4 text-right whitespace-nowrap">
+                    ${kunciNama(u.username) === aktif ? '<span class="text-[11px] text-slate-400 italic">Akun Anda</span>' : `
+                    ${siswa ? '' : `<button data-u="${un}" onclick="openEmailGoogleModal(this.dataset.u)" title="${mdEsc(u.email || 'Email login belum diatur')}" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold cursor-pointer"><i class="fa-solid ${u.email ? 'fa-circle-check' : 'fa-envelope'} mr-1"></i> ${u.email ? 'Google aktif' : 'Atur Google'}</button>`}
+                    <button data-u="${un}" onclick="resetSandiAkun(this.dataset.u)" title="Buat kata sandi baru" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold cursor-pointer"><i class="fa-solid fa-key mr-1"></i> Sandi baru</button>
+                    <button data-u="${un}" data-id="${mdEsc(u.id || '')}" onclick="confirmHapusAkun(this.dataset.u, this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold cursor-pointer"><i class="fa-solid fa-trash mr-1"></i> Hapus</button>`}
+                  </td>
+                </tr>`;
+              }).join('') || `<tr><td colspan="6" class="py-8 text-center text-slate-500">${kosong}</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+        ${list.length ? `<div class="akun-hal">
+          <span>${awal + 1}–${awal + tampil.length} dari ${list.length} akun</span>
+          ${jmlHal > 1 ? `<div>
+            <button type="button" onclick="akunF.hal--; gambarDaftarAkun();" ${akunF.hal === 1 ? 'disabled' : ''}>Sebelumnya</button>
+            <span>Halaman ${akunF.hal} dari ${jmlHal}</span>
+            <button type="button" onclick="akunF.hal++; gambarDaftarAkun();" ${akunF.hal === jmlHal ? 'disabled' : ''}>Berikutnya</button>
+          </div>` : ''}
+        </div>` : ''}`;
+    }
+
+    function gambarDaftarAkun() {
+      const el = document.getElementById('akunDaftar');
+      if (el) el.innerHTML = daftarAkunHTML();
+      const t = document.querySelector('#btnLihatSandi span');
+      if (t) t.textContent = sandiSiswa ? 'Sembunyikan sandi' : 'Lihat sandi siswa';
+    }
+
+    // Permintaan khusus Koordinator yang selalu langsung ke server (tidak masuk antrean offline).
+    async function panggilSandi(action, data = {}) {
+      const auth = getAuthSession();
+      if (!auth || !getActiveGasUrl()) throw new Error('Isi URL Apps Script di js/config.js dan masuk dulu.');
+      if (!navigator.onLine) throw new Error('Sandi siswa hanya bisa dibuka saat terhubung internet.');
+      const res = await antreJaringan(() => postToGas(Object.assign({}, data, { action, token: auth.token }), 300000));
+      if (res.unauthorized) { akhiriSesi(); throw new Error('Sesi berakhir. Silakan masuk lagi.'); }
+      if (!res.success) throw new Error(/^Aksi tidak dikenali/.test(res.message || '') ? 'Apps Script masih versi lama. Perbarui backend ke 2.6.0 dulu.' : (res.message || 'Gagal.'));
+      return res.data;
+    }
+
+    async function muatSandi() {
+      sandiSiswa = (await panggilSandi('lihatSandi')).sandi;
+      gambarDaftarAkun();
+    }
+
+    async function alihkanSandi() {
+      if (sandiSiswa) { sandiSiswa = null; return gambarDaftarAkun(); }
+      const b = document.getElementById('btnLihatSandi');
+      b.disabled = true; b.querySelector('span').textContent = 'Membuka...';
+      try { await muatSandi(); } catch (e) { showToast(e.message, 'error'); gambarDaftarAkun(); }
+      b.disabled = false;
+    }
+
+    async function unduhAkun() {
+      const list = akunTersaring();
+      if (!list.length) return showToast('Tidak ada akun pada filter ini.', 'warning');
+      if (typeof XLSX === 'undefined' || !XLSX.utils) return showToast('Pustaka Excel belum termuat. Periksa koneksi internet.', 'warning');
+      let sandi = sandiSiswa;
+      if (!sandi && list.some(u => u.peran === 'Peserta')) {
+        try { sandi = (await panggilSandi('lihatSandi')).sandi; } catch (e) { return showToast(e.message, 'error'); }
+      }
+      const rows = list.map((u, i) => ({ No: i + 1, Username: String(u.username), Nama: u.nama, Peran: u.peran, Kelas: u.kelas, Ekskul_ID: u.ekskulId, Status: u.status || 'Aktif', Kata_Sandi: u.peran === 'Peserta' ? ((sandi || {})[u.username] || 'Belum ada salinan') : '' }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Akun');
+      XLSX.writeFile(wb, 'Akun_' + akunF.grup.replace('kelas:', 'kelas_').replace(/[^\w-]+/g, '_') + '.xlsx');
+      showToast(list.length + ' akun diunduh. Simpan berkasnya di tempat aman karena berisi kata sandi.', 'success');
+    }
+
+    function ambilSandiExcel(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const baca = new FileReader();
+      baca.onload = async ev => {
+        try {
+          const wb = XLSX.read(ev.target.result, { type: 'binary' });
+          const daftar = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]])
+            .map(r => ({ username: String(r.Username || r.Username_NIS_NIP || '').trim(), sandi: String(r.Kata_Sandi || r.Password || '').trim() })).filter(d => d.username && d.sandi);
+          if (!daftar.length) return showToast('Kolom Username dan Kata_Sandi tidak ditemukan di berkas ini.', 'warning');
+          let ada = 0, salah = 0;
+          for (let i = 0; i < daftar.length; i += 200) {
+            showToast('Mencocokkan sandi ' + Math.min(i + 200, daftar.length) + ' dari ' + daftar.length + '...', 'info');
+            const h = await panggilSandi('simpanSandiExcel', { daftar: daftar.slice(i, i + 200) });
+            ada += h.tersimpan; salah += h.salah;
+          }
+          await muatSandi();
+          showToast(ada + ' sandi siswa tersimpan.' + (salah ? ' ' + salah + ' dilewati karena sandinya sudah pernah diganti.' : ''), ada ? 'success' : 'warning');
+        } catch (err) { showToast('Gagal: ' + err.message, 'error'); }
+      };
+      baca.readAsBinaryString(file);
+      e.target.value = '';
+    }
+
+    let sandiMassal = [];
+    function konfirmasiSandiMassal() {
+      sandiMassal = akunTersaring().filter(u => u.peran === 'Peserta' && !(sandiSiswa || {})[u.username]).map(u => u.username);
+      openCrudModal('Buat sandi baru?', 'fa-key', `
+        <div class="space-y-3 text-sm">
+          <p><strong>${sandiMassal.length} siswa</strong> pada filter ini akan mendapat sandi baru. Sandi lama mereka langsung tidak berlaku, jadi sandi barunya perlu dibagikan.</p>
+          <button type="button" id="btnSandiMassal" onclick="jalankanSandiMassal()" class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-bold cursor-pointer">Ya, buat sandi baru</button>
+          <button type="button" onclick="closeCrudModal()" class="w-full py-2.5 rounded-xl bg-slate-100 font-bold cursor-pointer">Batal</button>
+        </div>`);
+    }
+    async function jalankanSandiMassal() {
+      const b = document.getElementById('btnSandiMassal'), n = sandiMassal.length;
+      b.disabled = true;
+      try {
+        for (let i = 0; i < n; i += 200) {
+          b.textContent = 'Membuat ' + Math.min(i + 200, n) + ' dari ' + n + '...';
+          await panggilSandi('resetSandiMassal', { usernames: sandiMassal.slice(i, i + 200) });
+        }
+        closeCrudModal();
+        showToast('Sandi baru untuk ' + n + ' siswa sudah dibuat. Klik Unduh Excel untuk membagikannya.', 'success');
+      } catch (e) { closeCrudModal(); showToast('Berhenti di tengah: ' + e.message, 'error'); }
+      await muatSandi().catch(() => {});
+    }
+
     function renderMasterView(el) {
       if (!state.usersList) state.usersList = [];
-      const auth = getAuthSession();
-      const activeUser = (auth && auth.username) ? String(auth.username).toLowerCase() : '';
-
       el.innerHTML = `
         <div class="space-y-6">
           ${daftarPembinaMenungguHTML()}
@@ -3197,9 +3375,6 @@
                   <i class="fa-solid fa-file-import"></i> Import Akun
                   <input type="file" accept=".xlsx,.xls,.csv" onchange="handleImportExcel(event, 'akun')" class="hidden" />
                 </label>
-                <button onclick="exportDataExcel('akun')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                  <i class="fa-solid fa-file-export"></i> Ekspor Akun
-                </button>
                 <button onclick="document.getElementById('formTambahAkunBox').classList.toggle('hidden')"
                   class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-2 shadow-sm cursor-pointer">
                   <i class="fa-solid fa-user-plus"></i> + Tambah Akun
@@ -3242,36 +3417,13 @@
               </div>
             </form>
 
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50 text-slate-500 uppercase border-y border-slate-200">
-                  <tr>
-                    <th class="py-3 px-4">Username / NIS</th>
-                    <th class="py-3 px-4">Nama Lengkap</th>
-                    <th class="py-3 px-4">Peran</th>
-                    <th class="py-3 px-4">Kelas / Unit</th>
-                    <th class="py-3 px-4 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${state.usersList.length === 0 ? `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada akun yang dimuat. Klik <strong>Sinkron Data</strong> di atas atau <strong>+ Tambah Akun</strong>.</td></tr>` : state.usersList.filter(u => u.status !== 'Menunggu').map(u => {
-                    const isSelf = String(u.username).toLowerCase() === activeUser;
-                    return `
-                      <tr>
-                        <td class="py-3 px-4 font-mono font-semibold text-slate-700">${u.username}</td>
-                        <td class="py-3 px-4 font-bold text-slate-800">${u.nama}</td>
-                        <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold text-[11px]">${u.peran}</span>${u.status && u.status !== 'Aktif' ? ` <span class="text-[11px] font-semibold text-rose-700">${u.status}</span>` : ''}</td>
-                        <td class="py-3 px-4 text-slate-500">${u.kelas && u.kelas !== '-' ? u.kelas : (u.ekskulId || '-')}</td>
-                        <td class="py-3 px-4 text-right">
-                          ${isSelf
-                            ? `<span class="text-[11px] text-slate-400 italic">Akun Aktif</span>`
-                            : `${u.peran !== 'Peserta' ? `<button onclick="openEmailGoogleModal('${u.username}')" title="${u.email || 'Email login belum diatur'}" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold cursor-pointer"><i class="fa-solid ${u.email ? 'fa-circle-check' : 'fa-envelope'} mr-1"></i> ${u.email ? 'Google aktif' : 'Atur Google'}</button> ` : ''}<button onclick="resetSandiAkun('${u.username}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold cursor-pointer"><i class="fa-solid fa-key mr-1"></i> Sandi</button> <button onclick="confirmHapusAkun('${u.username}', '${u.id || ''}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold cursor-pointer"><i class="fa-solid fa-trash mr-1"></i> Hapus</button>`}
-                        </td>
-                      </tr>`;
-                  }).join('')}
-                </tbody>
-              </table>
+            <div class="akun-bar">
+              <select aria-label="Tampilkan akun" onchange="akunF.grup=this.value; akunF.hal=1; gambarDaftarAkun();">${pilihanGrupAkun()}</select>
+              <input type="search" aria-label="Cari akun" placeholder="Cari nama atau NIS/NISN" value="${mdEsc(akunF.cari)}" oninput="akunF.cari=this.value; akunF.hal=1; gambarDaftarAkun();" />
+              <button type="button" id="btnLihatSandi" onclick="alihkanSandi()"><i class="fa-solid fa-key"></i> <span>${sandiSiswa ? 'Sembunyikan sandi' : 'Lihat sandi siswa'}</span></button>
+              <button type="button" onclick="unduhAkun()"><i class="fa-solid fa-file-excel"></i> Unduh Excel</button>
             </div>
+            <div id="akunDaftar">${daftarAkunHTML()}</div>
           </div>
 
           <!-- Bagian 2: Master Unit Ekstrakurikuler -->
@@ -3758,9 +3910,6 @@
       if (type === 'peserta') {
         rows = state.pendaftaran.map(p => ({ ID: p.id, Tahun: p.tahun, Semester: p.semester, NIS: p.nis, Nama: p.nama, Kelas: p.kelas, ID_Ekskul: p.ekskulId, Nama_Ekskul: getEkskulById(p.ekskulId).nama, Status: p.status }));
         fileName = `Data_Peserta_Ekskul_${state.pengaturan.tahunAktif}.xlsx`;
-      } else if (type === 'akun') {
-        rows = (state.usersList || []).map(u => ({ ID: u.id, Username: u.username, Nama: u.nama, Peran: u.peran, Kelas: u.kelas, Ekskul_ID: u.ekskulId }));
-        fileName = 'Data_Akun_Pengguna.xlsx';
       } else if (type === 'nilai') {
         rows = state.penilaian.map(n => ({ Tahun: n.tahun, Semester: n.semester, Ekskul: getEkskulById(n.ekskulId).nama, NIS: n.nis, Nama: n.nama, Kelas: n.kelas, Predikat: n.predikat, Deskripsi: n.deskripsi }));
         fileName = `Data_Nilai_Ekskul_${state.pengaturan.tahunAktif}.xlsx`;
@@ -3892,9 +4041,10 @@
       const res = await pushToDatabase('resetSandi', { username });
       if (!res.success || !res.data) return;
       const d = res.data;
+      if (sandiSiswa && d.bisaDilihatLagi) { sandiSiswa[d.username] = d.sandi; gambarDaftarAkun(); }
       openCrudModal('Kata sandi baru', 'fa-key', `
         <div class="space-y-3 text-sm">
-          <p>Berikan kepada <strong>${mdEsc(d.nama)}</strong>. Sandi ini <strong>hanya tampil sekali</strong>.</p>
+          <p>Berikan kepada <strong>${mdEsc(d.nama)}</strong>. ${d.bisaDilihatLagi ? 'Sandi ini bisa dilihat lagi lewat tombol Lihat sandi siswa.' : 'Sandi ini <strong>hanya tampil sekali</strong>.'}</p>
           <div class="rounded-xl bg-slate-900 text-white p-4 font-mono text-base space-y-1">
             <div>Username: <strong>${mdEsc(d.username)}</strong></div>
             <div>Sandi&nbsp;&nbsp;&nbsp;: <strong id="sandiBaru">${mdEsc(d.sandi)}</strong></div>
@@ -4127,7 +4277,7 @@
 
     function mdAkunBaruHTML() {
       if (!mdAkunBaru.length) return '';
-      return `<div class="md-akun"><strong>${mdAkunBaru.length} akun baru dibuat.</strong> Kata sandinya hanya tampil sekarang. Unduh lalu bagikan ke siswa dan wali kelas. Wali kelas juga bisa langsung masuk dengan SSO.
+      return `<div class="md-akun"><strong>${mdAkunBaru.length} akun baru dibuat.</strong> Unduh lalu bagikan ke siswa dan wali kelas. Sandi siswa bisa dilihat lagi di Master Ekskul &amp; Akun, sedangkan sandi wali kelas hanya tampil sekarang. Wali kelas juga bisa langsung masuk dengan SSO.
         <button type="button" onclick="mdUnduhAkun()">Unduh daftar akun baru (Excel)</button></div>`;
     }
 
@@ -4137,7 +4287,7 @@
       const baris = daftar.slice(0, 200).map(d => `<tr><td class="py-1 pr-3 font-mono">${mdEsc(d.Username)}</td><td class="py-1 pr-3">${mdEsc(d.Nama || '')}</td><td class="py-1 font-mono font-bold">${mdEsc(d.Kata_Sandi)}</td></tr>`).join('');
       openCrudModal('Kata sandi baru', 'fa-key', `
         <div class="space-y-3 text-sm">
-          <p>${mdEsc(catatan)} Sandi ini <strong>hanya tampil sekali</strong>.</p>
+          <p>${mdEsc(catatan)} Sandi siswa bisa dilihat lagi di daftar akun. Sandi guru dan pegawai <strong>hanya tampil sekali</strong>.</p>
           <div class="max-h-72 overflow-auto border border-slate-200 rounded-xl p-3"><table class="w-full text-xs"><thead><tr class="text-left text-slate-500"><th>Username</th><th>Nama</th><th>Sandi</th></tr></thead><tbody>${baris}</tbody></table></div>
           <button type="button" onclick="unduhSandiBaru()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer">Unduh daftar sandi (Excel)</button>
           <button type="button" onclick="closeCrudModal()" class="w-full py-2.5 rounded-xl bg-slate-100 font-bold cursor-pointer">Selesai</button>
@@ -4357,7 +4507,7 @@
       `;
     }
 
-    const BERKAS_BACKEND = ['appsscript.json', 'Kode.gs', 'Config.gs', 'Rahasia.gs', 'Cache.gs', 'Utilitas.gs', 'HakAkses.gs', 'Auth.gs', 'Akun.gs', 'Impor.gs', 'Ekskul.gs', 'Presensi.gs', 'Honor.gs', 'Penilaian.gs', 'Anggaran.gs', 'Pengaturan.gs', 'Sinkron.gs', 'Setup.gs', 'MasterData.gs', 'Migrasi.gs'];
+    const BERKAS_BACKEND = ['appsscript.json', 'Kode.gs', 'Config.gs', 'Rahasia.gs', 'Cache.gs', 'Utilitas.gs', 'HakAkses.gs', 'Auth.gs', 'Akun.gs', 'SandiSiswa.gs', 'Impor.gs', 'Ekskul.gs', 'Presensi.gs', 'Honor.gs', 'Penilaian.gs', 'Anggaran.gs', 'Pengaturan.gs', 'Sinkron.gs', 'Setup.gs', 'MasterData.gs', 'Migrasi.gs'];
 
     async function downloadProjectZip() {
       if (typeof JSZip === 'undefined') {
@@ -4829,7 +4979,15 @@
     let kredensialDaftar = null;
 
     function openDaftarPembinaModal(d, credential, tiket) {
-      if (!d.ekskul.length) return showToast('Belum ada unit ekskul. Hubungi Koordinator.', 'warning');
+      if (!d.ekskul.length) {
+        return openCrudModal('Akun belum ada', 'fa-user-xmark', `
+          <div class="space-y-3 text-sm text-slate-700">
+            <p>Email <strong>${mdEsc(d.email)}</strong> belum punya akun di aplikasi ini.</p>
+            <p><strong>Wali kelas:</strong> minta Koordinator menekan Sinkronkan sekarang di Pengaturan, bagian Master Data Sekolah. Pastikan email ini sama dengan email Anda di Master Data.</p>
+            <p><strong>Pembina:</strong> minta Koordinator menambahkan unit ekskul dulu, lalu masuk lagi untuk mendaftar.</p>
+            <button type="button" onclick="closeCrudModal()" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold cursor-pointer">Tutup</button>
+          </div>`);
+      }
       kredensialDaftar = { credential, tiket };
       openCrudModal('Daftar sebagai Pembina', 'fa-user-plus', `
         <form onsubmit="submitDaftarPembina(event)" class="space-y-4">
@@ -4902,14 +5060,13 @@
 
     async function prosesSSO(kode) {
       if (!getActiveGasUrl()) return;
-      showToast('Memeriksa login SSO...', 'info');
       try {
         const res = await postToGas({ action: 'loginSSO', kode, sertakanData: true });
-        if (res.success) return mulaiSesi(res.data, res.data.user.username);
+        if (res.success) return await mulaiSesi(res.data, res.data.user.username);
         if (res.belumTerdaftar) return openDaftarPembinaModal(res.data, null, res.data.tiket);
         showToast(res.message || 'Login SSO gagal.', res.menunggu ? 'warning' : 'error');
       } catch (err) {
-        showToast('Gagal terhubung ke server GAS: ' + err.message, 'error');
+        showToast('Login SSO belum berhasil karena server tidak terhubung. Klik Login dengan SSO sekali lagi.', 'error');
       }
     }
 
@@ -4990,6 +5147,7 @@
       const cetak = document.getElementById('printArea'); if (cetak) cetak.innerHTML = '';
       honorEdit = {};
       pilihKehadiran.semester = pilihKehadiran.ekskul = '';
+      sandiSiswa = null; Object.assign(akunF, { grup: 'semua', cari: '', hal: 1 });
       if (gasUrl && auth && auth.token) {
         fetch(gasUrl, {
           method: 'POST',
@@ -5016,9 +5174,9 @@
       const auth = getAuthSession();
       Merek.mulai(auth ? '' : getActiveGasUrl());
       if (location.search.includes('sso_kode')) {
-        const kode = kodeSSO();
-        if (kode) prosesSSO(kode);
-        else showToast('Login SSO kedaluwarsa atau tidak cocok. Silakan masuk lagi.', 'warning');
+        const kode = kodeSSO(), selesai = () => document.documentElement.classList.remove('sso-berjalan');
+        if (kode) prosesSSO(kode).finally(selesai);
+        else selesai(), showToast('Login SSO kedaluwarsa atau tidak cocok. Silakan masuk lagi.', 'warning');
       }
       refreshPending();
       if (auth && auth.token && getActiveGasUrl()) {
