@@ -1,4 +1,4 @@
-# Appweb Ekskul — PWA (V2.6.0)
+# Appweb Ekskul — PWA (tampilan 2.7.0, backend 2.6.0)
 
 Frontend PWA di GitHub Pages + backend Google Apps Script + Google Sheets.
 
@@ -103,6 +103,11 @@ Catatan:
 1. Login Koordinator > **Pengaturan** > **Logo & Nama Aplikasi**. Pilih logo, atur warna dan ukuran, lalu simpan.
 2. Klik **Unduh ikon untuk GitHub**, ekstrak, lalu unggah `manifest.json` dan folder `icons` ke repository menggantikan yang lama. Langkah ini membuat ikon juga benar pada kunjungan pertama dan di iPhone.
 3. Aplikasi yang sudah terpasang mungkin masih memakai ikon lama. Hapus lalu pasang lagi agar pasti berganti.
+
+## Akun pembina otomatis
+Akun login pembina dibuat saat ekskul ditambah, diedit, atau diimpor oleh Koordinator. Untuk ekskul yang sudah telanjur diisi, klik **Buat … akun pembina** di atas tabel Master Ekskul. Sandinya tampil sekali; bila hilang, klik **Sandi baru** di daftar akun.
+
+Cara lain lewat Excel: Master Ekskul & Akun → **Template Akun**. Pembina di Master Ekskul yang belum punya akun sudah terisi di berkasnya, lalu klik **Import Akun**. Peran boleh ditulis dengan huruf besar atau kecil. Baris dengan peran yang tidak dikenal, ekskul yang tidak ada, atau username ganda dilewati dan alasannya ditampilkan.
 
 ## Menempatkan siswa ke ekskul oleh admin
 Cocok bila ekskul sudah berjalan dan siswa sudah memilih sebelum aplikasi dipakai.

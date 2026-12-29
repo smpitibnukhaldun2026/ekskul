@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Appweb Ekskul — Sistem Terintegrasi Ekstrakurikuler Sekolah</title>
   <meta name="description" content="Pendaftaran, presensi, penilaian, dan anggaran ekstrakurikuler sekolah.">
-  <meta name="theme-color" content="#2563EB">
+  <meta name="theme-color" content="#14532D">
   <meta name="apple-mobile-web-app-title" content="Ekskul">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="./manifest.json">
@@ -17,7 +17,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="./css/app.css">
   <script src="./js/config.js"></script>
@@ -41,12 +41,12 @@
   <div id="mobileOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden backdrop-blur-xs"></div>
 
   <!-- HALAMAN LOGIN PENUH -->
-  <div id="loginPage" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-blue-50 to-slate-100 hidden">
+  <div id="loginPage" class="min-h-screen flex items-center justify-center p-4 hidden">
     <div class="w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-2">
-      <div class="bg-gradient-to-br from-blue-600 via-blue-500 to-teal-500 p-8 lg:p-10 text-white flex flex-col justify-between">
+      <div class="login-kiri p-8 lg:p-10 text-white flex flex-col justify-between">
         <div>
           <div class="flex items-center gap-3 mb-8">
-            <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-xl js-merek-logo">
+            <div class="w-11 h-11 rounded-lg flex items-center justify-center text-xl js-merek-logo">
               <i class="fa-solid fa-graduation-cap"></i>
             </div>
             <div>
@@ -54,21 +54,20 @@
               <span class="text-xs text-blue-100">Sistem Manajemen Ekstrakurikuler</span>
             </div>
           </div>
-          <h2 class="text-2xl lg:text-3xl font-extrabold leading-tight mb-3">Kelola Ekskul, Presensi &amp; Anggaran Sekolah</h2>
+          <h2 class="text-2xl lg:text-3xl font-extrabold leading-tight mb-3">Kegiatan ekskul sekolah dalam satu tempat</h2>
           <p class="text-sm text-blue-100 leading-relaxed">
             Platform terintegrasi untuk Koordinator, Kepala Sekolah, Kesiswaan, Pembina, Wali Kelas, dan Peserta Didik.
           </p>
         </div>
         <div class="pt-6 border-t border-white/20 text-xs text-blue-100 flex items-center justify-between">
           <span>© 2026 Appweb Ekskul</span>
-          <span class="px-2.5 py-1 rounded-full bg-white/15 font-semibold">Cloud Sync Active</span>
         </div>
       </div>
 
       <div class="p-8 lg:p-10 flex flex-col justify-center space-y-6">
         <div>
-          <h1 class="text-2xl font-extrabold text-slate-800">Masuk ke Sistem</h1>
-          <p class="text-xs text-slate-500 mt-1">Gunakan Username / NIS / NIP dan Kata Sandi yang terdaftar</p>
+          <h1 class="text-2xl font-extrabold text-slate-800">Masuk</h1>
+          <p class="text-xs text-slate-500 mt-1">Siswa memakai NISN, guru memakai username dari koordinator</p>
         </div>
 
         <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -80,7 +79,7 @@
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi / PIN</label>
             <input id="loginPassword" type="password" required="" placeholder="••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none">
           </div>
-          <button id="btnLoginSubmit" type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/25 transition cursor-pointer">Masuk Sekarang <i class="fa-solid fa-arrow-right ml-1"></i></button>
+          <button id="btnLoginSubmit" type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/25 transition cursor-pointer">Masuk</button>
         </form>
 
         <div id="ssoLogin" hidden>
@@ -97,103 +96,40 @@
 
         <button type="button" onclick="PWA.pasang()" class="js-pasang w-full py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100 font-semibold text-sm transition cursor-pointer" hidden><i class="fa-solid fa-download mr-1"></i> Pasang Aplikasi di Perangkat</button>
 
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-500 leading-relaxed">
-          <i class="fa-solid fa-circle-info text-blue-600 mr-1"></i>
-          Akun peserta didik dapat dibuat satu per satu maupun diimpor massal dari template Excel oleh Koordinator melalui menu <strong>Master Ekskul &amp; Akun</strong>.
-        </div>
+        <p class="text-sm text-slate-500 text-center">Lupa sandi? Hubungi koordinator ekskul.</p>
       </div>
     </div>
   </div>
 
   <div id="appShell" class="min-h-screen flex">
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
       <div>
-        <div class="h-20 px-6 flex items-center gap-3 border-b border-slate-100">
-          <div class="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center text-white shadow-md shadow-blue-500/30 js-merek-logo">
-            <i class="fa-solid fa-graduation-cap text-lg"></i>
+        <div class="merek-kepala">
+          <div class="js-merek-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+          <div class="nav-teks">
+            <strong class="js-merek-nama" data-bawaan="Appweb">Appweb</strong>
+            <small><span id="sidebarTahunBadge">2026, Ganjil</span></small>
+            <small id="sidebarRegStatus" style="display:block">Pendaftaran dibuka</small>
           </div>
-          <div>
-            <span class="font-extrabold text-xl tracking-tight text-slate-800 block leading-none js-merek-nama" data-bawaan="Appweb">Appweb</span>
-            <span class="text-xs font-semibold text-blue-600 tracking-wide">Ekskul Sekolah</span>
-          </div>
+          <button type="button" id="btnCiut" onclick="ciutkanMenu()" aria-label="Ciutkan menu" title="Ciutkan menu"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
         </div>
-
-        <div class="px-4 pt-4 pb-2">
-          <div class="px-3 py-2 rounded-xl bg-blue-50/70 border border-blue-100 flex items-center justify-between">
-            <div>
-              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Tahun Anggaran</p>
-              <p id="sidebarTahunBadge" class="text-xs font-bold text-blue-700">2026 • Ganjil</p>
-            </div>
-            <span id="sidebarRegStatus" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Daftar Buka</span>
-          </div>
-        </div>
-
-        <nav id="sidebarNav" class="px-4 py-2 space-y-1 text-sm font-medium text-slate-500">
-          <button onclick="navigate('dashboard')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition cursor-pointer sidebar-item-active font-semibold">
-            <i class="fa-solid fa-table-cells-large w-5 text-center text-white"></i>
-            <span class="truncate">Dashboard</span>
-          </button>
-          <button onclick="navigate('pendaftaran')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition cursor-pointer hover:bg-slate-50 hover:text-slate-800">
-            <i class="fa-solid fa-user-plus w-5 text-center text-slate-400"></i>
-            <span class="truncate">Pendaftaran Peserta</span>
-          </button>
-          <button onclick="navigate('presensi')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition cursor-pointer hover:bg-slate-50 hover:text-slate-800">
-            <i class="fa-solid fa-clipboard-user w-5 text-center text-slate-400"></i>
-            <span class="truncate">Daftar Hadir (Presensi)</span>
-          </button>
-          <button onclick="navigate('penilaian')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition cursor-pointer hover:bg-slate-50 hover:text-slate-800">
-            <i class="fa-solid fa-award w-5 text-center text-slate-400"></i>
-            <span class="truncate">Penilaian Akhir Semester</span>
-          </button>
-          <button onclick="navigate('anggaran')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition cursor-pointer hover:bg-slate-50 hover:text-slate-800">
-            <i class="fa-solid fa-file-invoice-dollar w-5 text-center text-slate-400"></i>
-            <span class="truncate">Ajuan Anggaran</span>
-          </button>
-          <button onclick="navigate('belanja')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition cursor-pointer hover:bg-slate-50 hover:text-slate-800">
-            <i class="fa-solid fa-receipt w-5 text-center text-slate-400"></i>
-            <span class="truncate">Belanja &amp; Kwitansi</span>
-          </button>
-          <button onclick="navigate('rekap')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition cursor-pointer hover:bg-slate-50 hover:text-slate-800">
-            <i class="fa-solid fa-chart-pie w-5 text-center text-slate-400"></i>
-            <span class="truncate">Rekap Pengeluaran</span>
-          </button>
-          <button onclick="navigate('master')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition cursor-pointer hover:bg-slate-50 hover:text-slate-800">
-            <i class="fa-solid fa-layer-group w-5 text-center text-slate-400"></i>
-            <span class="truncate">Master Ekskul &amp; Akun</span>
-          </button>
-          <button onclick="navigate('arsitektur')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition cursor-pointer hover:bg-slate-50 hover:text-slate-800">
-            <i class="fa-solid fa-code w-5 text-center text-slate-400"></i>
-            <span class="truncate">Kode GAS &amp; GitHub</span>
-          </button></nav>
+        <nav id="sidebarNav" aria-label="Menu utama"></nav>
       </div>
-
-      <div class="p-4 border-t border-slate-100 space-y-1 text-sm font-medium text-slate-500">
-        <button type="button" onclick="PWA.pasang()" class="js-pasang w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold transition cursor-pointer" hidden>
-          <i class="fa-solid fa-download w-5 text-center"></i>
-          <span>Pasang Aplikasi</span>
-        </button>
-        <button id="navSettingsBtn" onclick="navigate('pengaturan')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition cursor-pointer hover:bg-slate-50 hover:text-slate-800">
-          <i class="fa-solid fa-gear w-5 text-center text-slate-400"></i>
-          <span>Pengaturan</span>
-        </button>
-        <button onclick="logoutApp()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-rose-50/70 hover:bg-rose-600 text-rose-600 hover:text-white font-semibold transition cursor-pointer">
-          <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
-          <span>Keluar</span>
-        </button>
+      <div class="nav-bawah">
+        <button type="button" onclick="PWA.pasang()" class="js-pasang nav-item" title="Pasang Aplikasi" hidden><i class="fa-solid fa-download"></i><span class="nav-teks">Pasang Aplikasi</span></button>
+        <button id="navSettingsBtn" onclick="navigate('pengaturan')" class="nav-item" title="Pengaturan"><i class="fa-solid fa-gear"></i><span class="nav-teks">Pengaturan</span></button>
       </div>
     </aside>
 
     <div class="flex-1 flex flex-col min-w-0">
       <header class="h-20 bg-white/90 backdrop-blur-md border-b border-slate-200/70 px-4 lg:px-8 flex items-center justify-between gap-4 sticky top-0 z-20">
         <div class="flex items-center gap-3">
-          <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+          <button onclick="toggleSidebar()" aria-label="Buka menu" style="width:44px;height:44px" class="lg:hidden rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
             <i class="fa-solid fa-bars"></i>
           </button>
           <div>
-            <h1 id="headerGreeting" class="text-lg lg:text-xl font-bold text-slate-800 flex items-center gap-2">
-              Selamat Datang <span class="text-xl">👋</span>
-            </h1>
-            <p id="headerSubtitle" class="text-xs text-slate-400 hidden sm:block">Sistem Manajemen Ekstrakurikuler &amp; Anggaran Sekolah</p>
+            <h1 id="headerGreeting" class="text-lg lg:text-2xl font-bold text-slate-800">Dashboard</h1>
+            <p id="headerSubtitle" class="text-xs text-slate-400 hidden sm:block"></p>
           </div>
         </div>
 
@@ -216,7 +152,7 @@
           </button>
 
           <div class="flex items-center gap-2.5 pl-1">
-            <div id="userAvatar" class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-teal-400 text-white font-bold text-sm flex items-center justify-center shadow-sm">KE</div>
+            <div id="userAvatar" class="w-10 h-10 rounded-full text-white font-bold text-sm flex items-center justify-center shadow-sm">KE</div>
             <div class="hidden sm:block leading-tight">
               <p id="userNameDisplay" class="text-xs font-bold text-slate-800">Koordinator Ekskul</p>
               <p id="userRoleDisplay" class="text-[11px] font-medium text-blue-600">Koordinator</p>
@@ -321,8 +257,6 @@
     };
 
     let state = loadState();
-    let donutChartInstance = null;
-    let barChartInstance = null;
     let waliChartInstance = null;
 
     function loadState() {
@@ -614,8 +548,8 @@
     const MENU_META = {
       dashboard: { label: 'Dashboard', icon: 'fa-table-cells-large' },
       pendaftaran: { label: 'Pendaftaran Peserta', icon: 'fa-user-plus' },
-      presensi: { label: 'Daftar Hadir (Presensi)', icon: 'fa-clipboard-user' },
-      penilaian: { label: 'Penilaian Akhir Semester', icon: 'fa-award' },
+      presensi: { label: 'Daftar Hadir', icon: 'fa-clipboard-user' },
+      penilaian: { label: 'Penilaian', icon: 'fa-award' },
       anggaran: { label: 'Ajuan Anggaran', icon: 'fa-file-invoice-dollar' },
       belanja: { label: 'Belanja & Kwitansi', icon: 'fa-receipt' },
       rekap: { label: 'Rekap Pengeluaran', icon: 'fa-chart-pie' },
@@ -625,8 +559,14 @@
       arsitektur: { label: 'Kode GAS & GitHub', icon: 'fa-code' }
     };
 
+    const GRUP_MENU = [
+      ['Kegiatan', ['dashboard', 'portal_peserta', 'pendaftaran', 'presensi', 'penilaian', 'walikelas']],
+      ['Keuangan', ['anggaran', 'belanja', 'rekap']],
+      ['Pengelolaan', ['master', 'arsitektur']]
+    ];
+
     function formatRupiah(num) {
-      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+      return 'Rp\u00a0' + (Number(num) || 0).toLocaleString('id-ID');
     }
 
     function terbilangRupiah(angka) {
@@ -697,41 +637,41 @@
       document.getElementById('userAvatar').textContent = prof.initials;
       document.getElementById('userNameDisplay').textContent = prof.name;
       document.getElementById('userRoleDisplay').textContent = role;
-      document.getElementById('sidebarTahunBadge').textContent = `${state.pengaturan.tahunAktif} • ${state.pengaturan.semesterAktif}`;
-
-      const regBadge = document.getElementById('sidebarRegStatus');
-      if (state.pengaturan.statusPendaftaran === 'Buka') {
-        regBadge.textContent = 'Daftar Buka';
-        regBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
-      } else {
-        regBadge.textContent = 'Daftar Tutup';
-        regBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
-      }
+      document.getElementById('sidebarTahunBadge').textContent = `${state.pengaturan.tahunAktif}, ${state.pengaturan.semesterAktif}`;
+      document.getElementById('sidebarRegStatus').textContent = state.pengaturan.statusPendaftaran === 'Buka' ? 'Pendaftaran dibuka' : 'Pendaftaran ditutup';
 
       const pendingAjuan = state.ajuanAnggaran.filter(a => a.status.startsWith('Menunggu')).length;
       document.getElementById('notifBadge').textContent = pendingAjuan;
       document.getElementById('notifBadge').parentElement.classList.toggle('hidden', !prof.menus.includes('anggaran'));
 
-      const nav = document.getElementById('sidebarNav');
-      nav.innerHTML = prof.menus.map(mKey => {
-        const meta = MENU_META[mKey];
-        const active = state.currentPage === mKey;
-        const labelText = (role === 'Pembina' && mKey === 'pendaftaran') ? 'Verifikasi & Kuota' : meta.label;
-        return `
-          <button onclick="navigate('${mKey}')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition cursor-pointer ${active ? 'sidebar-item-active font-semibold' : 'hover:bg-slate-50 hover:text-slate-800'}">
-            <i class="fa-solid ${meta.icon} w-5 text-center ${active ? 'text-white' : 'text-slate-400'}"></i>
-            <span class="truncate">${labelText}</span>
-          </button>`;
+      const labelMenu = k => (role === 'Pembina' && k === 'pendaftaran') ? 'Verifikasi & Kuota' : (MENU_META[k] || { label: 'Pengaturan' }).label;
+      document.getElementById('headerGreeting').textContent = labelMenu(state.currentPage);
+      document.getElementById('headerSubtitle').textContent = state.pengaturan.namaSekolah || '';
+
+      document.getElementById('sidebarNav').innerHTML = GRUP_MENU.map(([judul, isi]) => {
+        const ada = isi.filter(k => prof.menus.includes(k));
+        return ada.length ? `<div class="nav-grup">${judul}</div>` + ada.map(k => `
+          <button onclick="navigate('${k}')" class="nav-item ${state.currentPage === k ? 'aktif' : ''}" ${state.currentPage === k ? 'aria-current="page"' : ''} title="${mdEsc(labelMenu(k))}">
+            <i class="fa-solid ${MENU_META[k].icon}" aria-hidden="true"></i><span class="nav-teks">${mdEsc(labelMenu(k))}</span>
+          </button>`).join('') : '';
       }).join('');
 
       const settingsBtn = document.getElementById('navSettingsBtn');
-      if (role === 'Koordinator') {
-        settingsBtn.classList.remove('hidden');
-        settingsBtn.className = `w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition cursor-pointer ${state.currentPage === 'pengaturan' ? 'sidebar-item-active font-semibold' : 'hover:bg-slate-50 hover:text-slate-800'}`;
-      } else {
-        settingsBtn.classList.add('hidden');
-      }
+      settingsBtn.className = 'nav-item' + (state.currentPage === 'pengaturan' ? ' aktif' : '') + (role === 'Koordinator' ? '' : ' hidden');
+      document.querySelector('.nav-bawah').hidden = role !== 'Koordinator' && ![...document.querySelectorAll('.nav-bawah .js-pasang')].some(b => !b.hidden);
     }
+
+    // Menu samping bisa diciutkan menjadi ikon. Pilihan diingat di perangkat ini.
+    function ciutkanMenu(mulai) {
+      const akar = document.documentElement;
+      let ciut = mulai === true ? false : !akar.classList.contains('menu-ciut');
+      try { if (mulai === true) ciut = localStorage.getItem('menu_ciut') === '1'; else localStorage.setItem('menu_ciut', ciut ? '1' : '0'); } catch (e) { }
+      akar.classList.toggle('menu-ciut', ciut);
+      const b = document.getElementById('btnCiut'), nama = ciut ? 'Lebarkan menu' : 'Ciutkan menu';
+      b.title = nama; b.setAttribute('aria-label', nama);
+      b.firstElementChild.className = 'fa-solid ' + (ciut ? 'fa-angles-right' : 'fa-angles-left');
+    }
+    ciutkanMenu(true);
 
     function computeRekapBulanan(tahunFilter, bulanFilter) {
       const tahun = tahunFilter || state.pengaturan.tahunAktif;
@@ -771,184 +711,63 @@
       const totalDisetujui = state.ajuanAnggaran.filter(a => dalamLingkup(a) && a.tahun === tahun && a.status === 'Disetujui Kepsek').reduce((s, a) => s + Number(a.nominal), 0);
       const totalTerpakai = belanjaPeran.filter(b => b.tahun === tahun).reduce((s, b) => s + Number(b.nominal), 0);
 
+      // Hal yang menunggu keputusan pengguna ini ditampilkan paling atas.
+      const tindakan = [];
+      const tambah = (n, teks, ket, tombol, aksi) => { if (n) tindakan.push({ teks: n + ' ' + teks, ket, tombol, aksi }); };
+      if (role === 'Koordinator' || role === 'Pembina') {
+        const tunggu = state.pendaftaran.filter(p => p.tahun === tahun && p.status === 'Menunggu Verifikasi' && dalamLingkup(p));
+        const per = {}; tunggu.forEach(p => { per[p.ekskulId] = (per[p.ekskulId] || 0) + 1; });
+        tambah(tunggu.length, 'siswa menunggu verifikasi', Object.entries(per).slice(0, 4).map(([id, n]) => namaEkskulJelas(id) + ' ' + n + ' siswa').join(', '), 'Periksa pendaftar', "navigate('pendaftaran')");
+      }
+      if (role === 'Koordinator' || role === 'Kepsek') {
+        const tunggu = state.ajuanAnggaran.filter(a => a.tahun === tahun && a.status === 'Menunggu ' + role);
+        tambah(tunggu.length, 'ajuan anggaran menunggu persetujuan Anda', 'Total ' + formatRupiah(tunggu.reduce((s, a) => s + Number(a.nominal), 0)), 'Lihat ajuan', "navigate('anggaran')");
+      }
+      if (role === 'Koordinator') {
+        tambah(pembinaMenunggu().length, 'pembina menunggu persetujuan akun', 'Mendaftar sendiri lewat SSO atau Google', 'Periksa pembina', "navigate('master')");
+        tambah(pembinaTanpaAkun().length, 'pembina belum punya akun login', 'Username dan sandinya dibuatkan otomatis', 'Buka Master Ekskul', "state.masterTab='ekskul'; navigate('master')");
+      }
+      const unit = ekskulTerlihat().map(e => ({ nama: namaEkskulJelas(e.id), n: aktifPeserta.filter(p => p.ekskulId === e.id).length, kuota: Number(e.kuota) || 0 })).sort((a, b) => b.n - a.n);
+      const terbanyak = Math.max(1, ...(ekskulSaya ? unit.map(u => u.kuota) : unit.map(u => u.n)));
+      const serapan = computeRekapBulanan(tahun, 'Semua').filter(x => x.totalAjuan || x.totalTerpakai).sort((a, b) => b.totalAjuan - a.totalAjuan);
+
       el.innerHTML = `
-        ${state.currentRole === 'Koordinator' ? `
-          <div class="card-soft p-4 bg-gradient-to-r from-slate-900 to-blue-950 text-white flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-amber-300">
-                <i class="fa-solid fa-sliders"></i>
-              </div>
-              <div>
-                <h2 class="text-sm font-bold">Panel Kontrol Koordinator</h2>
-                <p class="text-[11px] text-slate-300">Kelola sinkronisasi database utama, ekstrak paket ZIP deploy, atau bersihkan data awal.</p>
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="downloadProjectZip()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-file-zipper"></i> Ekstrak & Download ZIP
-              </button>
-              <button onclick="confirmClearKoordinatorData()" class="px-3.5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-rotate-left"></i> Reset / Kosongkan Data
-              </button>
-            </div>
-          </div>
-          ${pembinaMenunggu().length ? `<button type="button" class="pengingat" onclick="navigate('master')"><strong>${pembinaMenunggu().length} pembina menunggu persetujuan akun.</strong> Periksa sekarang</button>` : ''}` : ''}
+        ${tindakan.length ? `<section class="tindakan" aria-label="Perlu tindakan"><h2>Perlu tindakan Anda</h2>
+          ${tindakan.map((t, i) => `<div><p><strong>${mdEsc(t.teks)}</strong><span>${mdEsc(t.ket)}</span></p><button type="button" class="tombol ${i ? '' : 'utama'}" onclick="${t.aksi}">${t.tombol}</button></div>`).join('')}
+        </section>` : ''}
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="kpi-card p-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-blue-500 text-white flex items-center justify-center text-lg shadow-sm shadow-blue-500/30"><i class="fa-solid fa-user-graduate"></i></div>
-            <div><p class="text-xs font-medium text-slate-500">${labelPeserta}</p><p class="text-2xl font-extrabold text-slate-800 mt-0.5">${aktifPeserta.length}</p></div>
-          </div>
-          <div class="kpi-card p-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-500 text-white flex items-center justify-center text-lg shadow-sm shadow-indigo-500/30"><i class="fa-solid fa-layer-group"></i></div>
-            <div><p class="text-xs font-medium text-slate-500">Unit Ekskul & Pembina</p><p class="text-2xl font-extrabold text-slate-800 mt-0.5">${state.ekskulList.length}</p></div>
-          </div>
-          ${lihatAnggaran ? `
-          <div class="kpi-card p-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-teal-500 text-white flex items-center justify-center text-lg shadow-sm shadow-teal-500/30"><i class="fa-solid fa-wallet"></i></div>
-            <div><p class="text-xs font-medium text-slate-500">Anggaran Disetujui (${tahun})</p><p class="text-lg font-extrabold text-slate-800 mt-0.5">${formatRupiah(totalDisetujui)}</p></div>
-          </div>
-          <div class="kpi-card p-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-lg shadow-sm shadow-blue-600/30"><i class="fa-solid fa-receipt"></i></div>
-            <div><p class="text-xs font-medium text-slate-500">Pengeluaran Terpakai</p><p class="text-lg font-extrabold text-blue-700 mt-0.5">${formatRupiah(totalTerpakai)}</p></div>
-          </div>` : ''}
-        </div>
+        <section class="angka-baris" aria-label="Ringkasan">
+          <div><span>${mdEsc(labelPeserta)}</span><strong>${aktifPeserta.length}</strong></div>
+          <div><span>Unit ekskul</span><strong>${state.ekskulList.length}</strong></div>
+          ${lihatAnggaran ? `<div><span>Anggaran disetujui</span><strong>${formatRupiah(totalDisetujui)}</strong></div>
+          <div><span>Sisa saldo</span><strong style="color:${totalDisetujui < totalTerpakai ? '#BE123C' : '#14532D'}">${formatRupiah(totalDisetujui - totalTerpakai)}</strong></div>` : ''}
+        </section>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="card-soft p-6 ${lihatAnggaran ? 'lg:col-span-5' : 'lg:col-span-12'} flex flex-col justify-between">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-slate-800 text-base">Sebaran Peserta per Ekskul</h3>
-              <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">${state.pengaturan.semesterAktif}</span>
-            </div>
-            ${state.ekskulList.length === 0 ? `
-              <div class="py-12 text-center text-xs text-slate-400">
-                <i class="fa-solid fa-folder-open text-2xl mb-2 block text-slate-300"></i>
-                Belum ada unit ekstrakurikuler. Tambahkan melalui panel sebelah kanan atau menu <strong>Master Ekskul & Akun</strong>.
-              </div>
-            ` : `
-              <div class="relative h-56 flex items-center justify-center"><canvas id="donutChart"></canvas></div>
-              <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-100 text-xs">
-                ${state.ekskulList.map((e, i) => {
-                  const cnt = aktifPeserta.filter(p => p.ekskulId === e.id).length;
-                  const dots = ['bg-blue-500', 'bg-teal-400', 'bg-indigo-500', 'bg-sky-400'];
-                  return `<div class="flex items-center justify-between px-2 py-1 rounded-lg bg-slate-50"><span class="flex items-center gap-1.5 truncate"><span class="w-2.5 h-2.5 rounded-full ${dots[i % 4]}"></span>${e.nama}</span><span class="font-bold text-slate-700">${cnt}</span></div>`;
-                }).join('')}
-              </div>
-            `}
-          </div>
-
-          ${lihatAnggaran ? `
-          <div class="card-soft p-6 lg:col-span-7">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div>
-                <h3 class="font-bold text-slate-800 text-base">Anggaran Disetujui vs Realisasi Belanja</h3>
-                <p class="text-xs text-slate-400">Perbandingan serapan dana tiap unit ekstrakurikuler (TA ${tahun})</p>
-              </div>
-              <button onclick="navigate('rekap')" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition cursor-pointer">Lihat Rekap Detail →</button>
-            </div>
-            <div class="h-64"><canvas id="barChart"></canvas></div>
-          </div>` : ''}
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          ${lihatAnggaran ? `
-          <div class="card-soft p-6 lg:col-span-7">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="font-bold text-slate-800 text-base">Aktivitas Anggaran & Belanja Terbaru</h3>
-              ${menuPeran().includes('belanja') ? `<button onclick="navigate('belanja')" class="w-8 h-8 rounded-lg bg-blue-500 text-white hover:bg-blue-600 flex items-center justify-center shadow-sm cursor-pointer"><i class="fa-solid fa-plus text-xs"></i></button>` : ''}
-            </div>
-            ${belanjaPeran.length === 0 ? `
-              <div class="py-10 text-center text-xs text-slate-400">Belum ada transaksi pembelanjaan yang dicatat.</div>
-            ` : `
-              <div class="divide-y divide-slate-100">
-                ${belanjaPeran.slice(0, 4).map(b => {
-                  const eks = getEkskulById(b.ekskulId);
-                  return `
-                    <div class="py-3 flex flex-wrap items-center justify-between gap-3">
-                      <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-                        <div class="min-w-0">
-                          <p class="text-xs font-bold text-slate-800 truncate">${b.uraian}</p>
-                          <p class="text-[11px] text-slate-400">${eks.nama} • ${b.noKwitansi}</p>
-                        </div>
-                      </div>
-                      <div class="flex items-center gap-2.5">
-                        <span class="px-2.5 py-1 rounded-lg bg-blue-500 text-white text-[11px] font-semibold">${b.tanggal}</span>
-                        <span class="text-xs font-bold text-slate-800">${formatRupiah(b.nominal)}</span>
-                      </div>
-                    </div>`;
-                }).join('')}
-              </div>
-            `}
-          </div>` : ''}
-
-          <div class="card-soft p-6 ${lihatAnggaran ? 'lg:col-span-5' : 'lg:col-span-12'}">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div>
-                <h3 class="font-bold text-slate-800 text-base">Unit & Jadwal Rutin Ekskul</h3>
-                <p class="text-[11px] text-slate-400">${state.pengaturan.namaSekolah}</p>
-              </div>
-              ${state.currentRole === 'Koordinator' ? `
-                <button onclick="openTambahEkskulModal()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer">
-                  <i class="fa-solid fa-plus"></i> Tambah Ekskul
-                </button>` : `<span class="text-xs font-bold text-blue-600">${state.ekskulList.length} Unit Aktif</span>`}
-            </div>
-            ${state.ekskulList.length === 0 ? `
-              <div class="py-10 text-center text-xs text-slate-400">Belum ada unit ekstrakurikuler terdaftar. Klik <strong>+ Tambah Ekskul</strong> untuk memulai.</div>
-            ` : `
-              <div class="space-y-2.5">
-                ${state.ekskulList.map(e => `
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="flex items-center gap-1.5">
-                        <p class="text-xs font-bold text-slate-800 truncate">${e.nama}</p>
-                        <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Kuota ${e.kuota}</span>
-                      </div>
-                      <p class="text-[11px] text-slate-500 truncate">${e.pembina} • ${e.jadwal}</p>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      ${state.currentRole === 'Koordinator' ? `
-                        <button onclick="openEditEkskulModal('${e.id}')" title="Edit Ekskul" class="w-7 h-7 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-pen text-[11px]"></i></button>
-                        <button onclick="confirmHapusEkskul('${e.id}')" title="Hapus Ekskul" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-trash text-[11px]"></i></button>
-                      ` : `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">${e.jadwal}</span>`}
-                    </div>
-                  </div>`).join('')}
-              </div>
-            `}
-          </div>
+        <div class="dua-kolom">
+          <section class="kotak">
+            <div class="kotak-kepala"><h2>Peserta per ekskul</h2>${ekskulSaya && unit[0] ? `<span>dari kuota ${unit[0].kuota}</span>` : ''}</div>
+            ${unit.length ? unit.map(u => `<div class="batang"><span>${mdEsc(u.nama)}</span><span class="lintasan"><i style="width:${Math.min(100, Math.round(u.n / terbanyak * 100))}%"></i></span><b>${u.n}</b></div>`).join('') : '<p class="kosong-info">Belum ada unit ekskul. Tambahkan lewat menu Master Ekskul &amp; Akun.</p>'}
+          </section>
+          ${lihatAnggaran ? `<section class="kotak">
+            <div class="kotak-kepala"><h2>Anggaran terpakai</h2>${menuPeran().includes('rekap') ? `<button type="button" onclick="navigate('rekap')">Lihat rekap</button>` : ''}</div>
+            ${serapan.length ? serapan.map(x => `<div class="serapan"><div><span>${mdEsc(namaEkskulJelas(x.ekskulId))}</span><span><b>${formatRupiah(x.totalTerpakai)}</b> <small>dari ${formatRupiah(x.totalAjuan)}</small></span></div><span class="lintasan tipis ${x.totalTerpakai > x.totalAjuan ? 'lebih' : ''}"><i style="width:${x.totalAjuan ? Math.min(100, Math.round(x.totalTerpakai / x.totalAjuan * 100)) : 100}%"></i></span></div>`).join('') : '<p class="kosong-info">Belum ada anggaran yang disetujui atau belanja yang dicatat.</p>'}
+          </section>` : ''}
+          ${lihatAnggaran ? `<section class="kotak">
+            <div class="kotak-kepala"><h2>Belanja terbaru</h2>${menuPeran().includes('belanja') ? `<button type="button" onclick="navigate('belanja')">Lihat semua</button>` : ''}</div>
+            <div>${belanjaPeran.slice(0, 5).map(b => `<div class="baris-info"><div>${mdEsc(b.uraian)}<small>${mdEsc(namaEkskulJelas(b.ekskulId))}, ${mdEsc(b.tanggal)}</small></div><b>${formatRupiah(b.nominal)}</b></div>`).join('') || '<p class="kosong-info">Belum ada belanja yang dicatat.</p>'}</div>
+          </section>` : ''}
+          <section class="kotak">
+            <div class="kotak-kepala"><h2>Pembina dan jadwal</h2></div>
+            <div>${state.ekskulList.map(e => `<div class="baris-info"><div>${mdEsc(e.nama)}<small>${mdEsc(e.pembina)}</small></div><b>${mdEsc(e.jadwal && e.jadwal !== '-' ? e.jadwal : 'Jadwal belum diisi')}</b></div>`).join('') || '<p class="kosong-info">Belum ada unit ekskul.</p>'}</div>
+          </section>
         </div>
       `;
+    }
 
-      setTimeout(() => {
-        if (donutChartInstance) donutChartInstance.destroy();
-        if (barChartInstance) barChartInstance.destroy();
-        const dCtx = document.getElementById('donutChart');
-        if (dCtx && state.ekskulList.length > 0) {
-          donutChartInstance = new Chart(dCtx, {
-            type: 'doughnut',
-            data: {
-              labels: state.ekskulList.map(e => e.nama),
-              datasets: [{ data: state.ekskulList.map(e => aktifPeserta.filter(p => p.ekskulId === e.id).length), backgroundColor: ['#3B82F6', '#2DD4BF', '#6366F1', '#38BDF8'], borderWidth: 0 }]
-            },
-            options: { cutout: '70%', plugins: { legend: { display: false } } }
-          });
-        }
-        const bCtx = document.getElementById('barChart');
-        if (bCtx) {
-          const rekap = computeRekapBulanan(tahun, 'Semua');
-          barChartInstance = new Chart(bCtx, {
-            type: 'bar',
-            data: {
-              labels: rekap.length > 0 ? rekap.map(r => r.namaEkskul) : ['Belum ada unit'],
-              datasets: [
-                { label: 'Anggaran Disetujui', data: rekap.length > 0 ? rekap.map(r => r.totalAjuan) : [0], backgroundColor: '#3B82F6', borderRadius: 6 },
-                { label: 'Realisasi Terpakai', data: rekap.length > 0 ? rekap.map(r => r.totalTerpakai) : [0], backgroundColor: '#14B8A6', borderRadius: 6 }
-              ]
-            },
-            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
-          });
-        }
-      }, 30);
+    // Dua ekskul bernama sama dibedakan dengan ID-nya.
+    function namaEkskulJelas(id) {
+      const e = getEkskulById(id);
+      return state.ekskulList.filter(x => kunciNama(x.nama) === kunciNama(e.nama)).length > 1 ? e.nama + ' (' + e.id + ')' : e.nama;
     }
 
     /* ============================================================================
@@ -1045,7 +864,7 @@
                 </button>
                 <button onclick="document.getElementById('formTambahPesertaBox').classList.toggle('hidden')"
                   class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer">
-                  <i class="fa-solid fa-user-plus"></i> + Tambah Peserta
+                  <i class="fa-solid fa-user-plus"></i> Tambah Peserta
                 </button>` : ''}
               ${role === 'Koordinator' ? `<button onclick="openTahunAjaranModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">Mulai Tahun Ajaran Baru</button>` : ''}
               ${role === 'Koordinator' ? `<button onclick="toggleStatusPendaftaran()" class="px-4 py-2 rounded-xl text-xs font-semibold ${state.pengaturan.statusPendaftaran === 'Buka' ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-emerald-600 text-white'} cursor-pointer">${state.pengaturan.statusPendaftaran === 'Buka' ? 'Tutup Portal' : 'Buka Portal'}</button>` : ''}
@@ -1212,17 +1031,17 @@
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="state.presensiTab='siswa'; renderCurrentPage();" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${activeTab === 'siswa' ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'}">
                 <i class="fa-solid fa-users"></i>
-                <span>Presensi Peserta Didik (Siswa)</span>
+                <span>Siswa</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] ${activeTab === 'siswa' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}">${countSiswa}</span>
               </button>
               <button onclick="state.presensiTab='pembina'; renderCurrentPage();" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${activeTab === 'pembina' ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'}">
                 <i class="fa-solid fa-chalkboard-user"></i>
-                <span>Presensi Guru / Pembina</span>
+                <span>Pembina</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] ${activeTab === 'pembina' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}">${countPembina}</span>
               </button>
               <button onclick="state.presensiTab='bulanan'; renderCurrentPage();" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${activeTab === 'bulanan' ? 'bg-emerald-600 text-white' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'}">
                 <i class="fa-solid fa-chart-pie"></i>
-                <span>Persentase per Bulan (Laporan Semester)</span>
+                <span>Rekap per bulan</span>
               </button>
             </div>
             <div class="text-[11px] font-semibold text-slate-500 px-2">
@@ -1437,6 +1256,105 @@
       openModalWithQR(`KEHADIRAN-${l.kelas || l.ekskul}-${l.tahun}-${l.semester}`);
     }
 
+    /* Log rincian disembunyikan dulu. Saat dibuka, tampil 10 baris per halaman.
+     * Hanya bagian log yang digambar ulang, supaya isian formulir di atasnya tidak hilang. */
+    const LOG_PER_HAL = 10;
+    const logTampil = { siswa: { buka: false, hal: 1, log: [] }, pembina: { buka: false, hal: 1, log: [] } };
+
+    function logHTML(jenis, logBaru) {
+      const l = logTampil[jenis];
+      if (logBaru) l.log = [...logBaru].sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+      const log = l.log, jmlHal = Math.max(1, Math.ceil(log.length / LOG_PER_HAL));
+      l.hal = Math.min(Math.max(1, l.hal), jmlHal);
+      const awal = (l.hal - 1) * LOG_PER_HAL, tampil = log.slice(awal, awal + LOG_PER_HAL);
+      const canEdit = state.currentRole === 'Pembina' || state.currentRole === 'Koordinator';
+      if (!log.length) return '';
+      return `
+        <button type="button" class="tombol" aria-expanded="${l.buka}" onclick="aturLog('${jenis}', !logTampil.${jenis}.buka, 1)">${l.buka ? 'Sembunyikan' : 'Lihat'} rincian (${log.length} catatan)</button>
+        ${l.buka ? `<div style="margin-top:14px">${jenis === 'siswa' ? `<div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
+                    <tr><th class="py-2.5 px-4">Tanggal</th><th class="py-2.5 px-4">Bulan</th><th class="py-2.5 px-4">Peserta</th><th class="py-2.5 px-4">Kelas</th><th class="py-2.5 px-4">Status</th><th class="py-2.5 px-4">Materi</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${log.length === 0
+                      ? `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada riwayat presensi siswa pada filter bulan ini.</td></tr>`
+                      : tampil.map(r => {
+                        const stColor = r.status === 'Hadir' ? 'bg-emerald-100 text-emerald-700' : r.status === 'Izin' ? 'bg-blue-100 text-blue-700' : r.status === 'Sakit' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700';
+                        return `<tr><td class="py-2.5 px-4">${r.tanggal}</td><td class="py-2.5 px-4 text-slate-500">${r.bulan}</td><td class="py-2.5 px-4 font-bold">${r.nama}</td><td class="py-2.5 px-4">${r.kelas}</td><td class="py-2.5 px-4"><span class="px-2.5 py-0.5 rounded-full font-bold text-[11px] ${stColor}">${r.status}</span></td><td class="py-2.5 px-4 text-slate-500">${r.materi}</td></tr>`;
+                      }).join('')}
+                  </tbody>
+                </table>
+              </div>` : `<div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
+                    <tr>
+                      <th class="py-2.5 px-3">Tanggal & Jam</th>
+                      <th class="py-2.5 px-3">Unit Ekskul</th>
+                      <th class="py-2.5 px-3">Pembina</th>
+                      <th class="py-2.5 px-3">Status</th>
+                      <th class="py-2.5 px-3">Catatan Pengganti & Materi</th>
+                      ${canEdit ? `<th class="py-2.5 px-3 text-center">Aksi</th>` : ''}
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${log.length === 0
+                      ? `<tr><td colspan="${canEdit ? 6 : 5}" class="py-6 text-center text-slate-400">Belum ada catatan kehadiran pembina pada periode ini.</td></tr>`
+                      : tampil.map(r => {
+                        const eks = getEkskulById(r.ekskulId);
+                        const stColor = r.status === 'Hadir'
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : r.status === 'Digantikan'
+                          ? 'bg-amber-100 text-amber-800'
+                          : r.status === 'Izin'
+                          ? 'bg-blue-100 text-blue-700'
+                          : r.status === 'Sakit'
+                          ? 'bg-orange-100 text-orange-700'
+                          : 'bg-rose-100 text-rose-700';
+                        const penggantiHtml = r.status === 'Digantikan'
+                          ? `<div class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 mb-1">
+                               <strong>Pengganti:</strong> ${r.namaPengganti || '-'}<br/>
+                               <span class="text-amber-800">Catatan: ${r.catatanPengganti || '-'}</span>
+                             </div>`
+                          : '';
+                        return `
+                          <tr>
+                            <td class="py-2.5 px-3 whitespace-nowrap">
+                              <div class="font-semibold text-slate-800">${r.tanggal}</div>
+                              <div class="text-[10px] text-slate-400">${r.bulan} • ${r.jamMulai || '15:00'}-${r.jamSelesai || '17:00'}</div>
+                            </td>
+                            <td class="py-2.5 px-3 font-bold text-slate-800">${eks.nama}</td>
+                            <td class="py-2.5 px-3">${r.namaPembina}</td>
+                            <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full font-bold text-[11px] ${stColor}">${r.status}</span></td>
+                            <td class="py-2.5 px-3">
+                              ${penggantiHtml}
+                              <div class="text-slate-600">${r.materi || '-'}</div>
+                            </td>
+                            ${canEdit ? `<td class="py-2.5 px-3 text-center">
+                              <button onclick="hapusPresensiPembina('${r.id}')" title="Hapus catatan" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">
+                                <i class="fa-solid fa-trash-can"></i>
+                              </button>
+                            </td>` : ''}
+                          </tr>`;
+                      }).join('')}
+                  </tbody>
+                </table>
+              </div>`}</div>
+        <div class="akun-hal">
+          <span>${awal + 1}–${awal + tampil.length} dari ${log.length} catatan</span>
+          ${jmlHal > 1 ? `<div>
+            <button type="button" onclick="aturLog('${jenis}', true, ${l.hal - 1})" ${l.hal === 1 ? 'disabled' : ''}>Sebelumnya</button>
+            <span>Halaman ${l.hal} dari ${jmlHal}</span>
+            <button type="button" onclick="aturLog('${jenis}', true, ${l.hal + 1})" ${l.hal === jmlHal ? 'disabled' : ''}>Berikutnya</button>
+          </div>` : ''}
+        </div>` : ''}`;
+    }
+
+    function aturLog(jenis, buka, hal) {
+      Object.assign(logTampil[jenis], { buka, hal });
+      document.getElementById('log_' + jenis).innerHTML = logHTML(jenis);
+    }
+
     function renderPresensiSiswaTab(el) {
       const role = state.currentRole;
       const tahunAktif = state.pengaturan.tahunAktif;
@@ -1448,6 +1366,7 @@
       const todayStr = new Date().toISOString().slice(0, 10);
 
       const { list: rekapSiswaList, logs: filteredLogs } = computeRekapPresensiSiswa(selectedEkskul, tahunAktif, bulanFilter);
+      const draf = siapkanDrafHadir(selectedEkskul, todayStr);
       const totHadir = filteredLogs.filter(x => x.status === 'Hadir').length;
       const totIzin = filteredLogs.filter(x => x.status === 'Izin').length;
       const totSakit = filteredLogs.filter(x => x.status === 'Sakit').length;
@@ -1457,50 +1376,42 @@
         <div class="card-soft p-6 space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-lg font-bold text-slate-800">Daftar Hadir Pertemuan Peserta Didik</h2>
-              <p class="text-xs text-slate-400">Pencatatan kehadiran rutin pertemuan siswa (Hadir, Izin, Sakit, Tanpa Keterangan)</p>
+              <h2 class="text-lg font-bold text-slate-800">Kehadiran siswa</h2>
+              <p class="text-xs text-slate-400">Alpa berarti tidak hadir tanpa keterangan</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select onchange="state.selectedPresensiEkskul=this.value; renderCurrentPage();" ${role === 'Pembina' ? 'disabled' : ''} class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700">
                 ${state.ekskulList.map(e => `<option value="${e.id}" ${e.id === selectedEkskul ? 'selected' : ''}>${e.nama}</option>`).join('')}
               </select>
-              ${canEdit ? `
-                <input id="presensiTanggal" type="date" value="${todayStr}" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
-                <button onclick="setHadirSemua()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-check-double"></i> Hadir Semua</button>
-              ` : ''}
             </div>
           </div>
 
           ${canEdit ? `
-          <div class="p-4 rounded-2xl bg-blue-50/60 border border-blue-100 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <input id="presensiMateri" type="text" placeholder="Isi materi latihan hari ini..." class="flex-1 min-w-[240px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-              <button onclick="simpanPresensiPertemuan('${selectedEkskul}')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-floppy-disk"></i> Simpan Daftar Hadir Siswa
-              </button>
+          <div>
+            <div class="hadir-atas">
+              <input id="presensiTanggal" type="date" aria-label="Tanggal pertemuan" value="${mdEsc(draf.tgl)}" onchange="gantiTanggalHadir(this.value)" />
+              <input id="presensiMateri" type="text" aria-label="Materi latihan" placeholder="Materi latihan, boleh dikosongkan" value="${mdEsc(draf.materi)}" oninput="drafHadir.materi=this.value" />
+              <button type="button" onclick="setHadirSemua()" class="font-semibold cursor-pointer">Hadir semua</button>
             </div>
-            <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
-                  <tr><th class="py-2.5 px-4">Nama Peserta</th><th class="py-2.5 px-4">Kelas</th><th class="py-2.5 px-4">Status Kehadiran</th></tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${anggota.length === 0 ? `<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada anggota aktif pada unit ekskul ini.</td></tr>` : anggota.map(a => `
-                    <tr>
-                      <td class="py-2.5 px-4 font-bold text-slate-800">${a.nama}</td>
-                      <td class="py-2.5 px-4">${a.kelas}</td>
-                      <td class="py-2.5 px-4">
-                        <select data-nis="${a.nis}" data-nama="${a.nama}" data-kelas="${a.kelas}" class="presensi-status-select px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-slate-50">
-                          <option value="Hadir">Hadir</option>
-                          <option value="Izin">Izin</option>
-                          <option value="Sakit">Sakit</option>
-                          <option value="Tanpa Keterangan">Tanpa Keterangan</option>
-                        </select>
-                      </td>
-                    </tr>`).join('')}
-                </tbody>
-              </table>
+            ${anggota.length ? `
+            <div class="hadir-saring">
+              <input type="search" id="hadirCari" aria-label="Cari nama siswa" placeholder="Cari nama siswa" value="${mdEsc(draf.cari)}" oninput="drafHadir.cari=this.value; saringHadir();" />
+              <select id="hadirKelas" aria-label="Pilih kelas" onchange="drafHadir.kelas=this.value; saringHadir();">
+                <option value="">Semua kelas</option>
+                ${[...new Set(anggota.map(a => String(a.kelas || '-')))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true })).map(k => `<option value="${mdEsc(k)}" ${k === draf.kelas ? 'selected' : ''}>${mdEsc(k)}</option>`).join('')}
+              </select>
+              <div class="hadir-jumlah"><span><strong id="hadirJumlah"></strong></span><span id="hadirInfo"></span></div>
             </div>
+            ${anggota.map(a => { const st = statusHadir(draf, selectedEkskul, a.nis); return `
+            <div class="hadir-siswa" data-cari="${mdEsc(kunciNama(a.nama))}" data-kelas="${mdEsc(a.kelas || '-')}">
+              <div><strong>${mdEsc(a.nama)}</strong><span>${mdEsc(a.kelas)}</span></div>
+              <div class="hadir-pilih" role="group" aria-label="Kehadiran ${mdEsc(a.nama)}">
+                ${PILIHAN_HADIR.map(([nilai, label, kelas]) => `<button type="button" class="${kelas}" data-nilai="${nilai}" aria-pressed="${st === nilai}" onclick="pilihHadir(this)">${label}</button>`).join('')}
+              </div>
+              <select hidden aria-hidden="true" tabindex="-1" data-nis="${mdEsc(a.nis)}" data-nama="${mdEsc(a.nama)}" data-kelas="${mdEsc(a.kelas)}" class="presensi-status-select">${PILIHAN_HADIR.map(([nilai]) => `<option value="${nilai}" ${st === nilai ? 'selected' : ''}>${nilai}</option>`).join('')}</select>
+            </div>`; }).join('')}
+            <div class="hadir-kosong kosong-info" hidden>Siswa tidak ditemukan. <button type="button" class="font-semibold cursor-pointer" style="text-decoration:underline" onclick="bersihkanSaringHadir()">Tampilkan semua siswa</button></div>
+            <div class="hadir-simpan"><button type="button" onclick="simpanPresensiPertemuan('${selectedEkskul}')" class="tombol utama">Simpan kehadiran</button></div>` : '<p class="kosong-info">Belum ada anggota aktif di ekskul ini.</p>'}
           </div>` : ''}
 
           <!-- FILTER BULAN & TOMBOL PREVIEW CETAK PDF SISWA -->
@@ -1576,32 +1487,74 @@
               </table>
             </div>
 
-            <!-- LOG RINCIAN PERTEMUAN SISWA -->
-            <div>
-              <h4 class="font-bold text-xs text-slate-600 uppercase mb-2">Log Rincian Pertemuan (${filteredLogs.length} Catatan)</h4>
-              <div class="overflow-x-auto rounded-xl border border-slate-200">
-                <table class="w-full text-left text-xs">
-                  <thead class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
-                    <tr><th class="py-2.5 px-4">Tanggal</th><th class="py-2.5 px-4">Bulan</th><th class="py-2.5 px-4">Peserta</th><th class="py-2.5 px-4">Kelas</th><th class="py-2.5 px-4">Status</th><th class="py-2.5 px-4">Materi</th></tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100">
-                    ${filteredLogs.length === 0
-                      ? `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada riwayat presensi siswa pada filter bulan ini.</td></tr>`
-                      : filteredLogs.map(r => {
-                        const stColor = r.status === 'Hadir' ? 'bg-emerald-100 text-emerald-700' : r.status === 'Izin' ? 'bg-blue-100 text-blue-700' : r.status === 'Sakit' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700';
-                        return `<tr><td class="py-2.5 px-4">${r.tanggal}</td><td class="py-2.5 px-4 text-slate-500">${r.bulan}</td><td class="py-2.5 px-4 font-bold">${r.nama}</td><td class="py-2.5 px-4">${r.kelas}</td><td class="py-2.5 px-4"><span class="px-2.5 py-0.5 rounded-full font-bold text-[11px] ${stColor}">${r.status}</span></td><td class="py-2.5 px-4 text-slate-500">${r.materi}</td></tr>`;
-                      }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <div id="log_siswa">${logHTML('siswa', filteredLogs)}</div>
           </div>
         </div>
       `;
     }
 
+    /* Tanda kehadiran yang belum disimpan ditahan di sini, supaya tidak hilang saat data disinkronkan. */
+    const PILIHAN_HADIR = [['Hadir', 'Hadir', ''], ['Izin', 'Izin', 'izin'], ['Sakit', 'Sakit', 'izin'], ['Tanpa Keterangan', 'Alpa', 'alpa']];
+    let drafHadir = { ekskul: '', tgl: '', materi: '', cari: '', kelas: '', isi: {} };
+
+    function siapkanDrafHadir(ekskul, hariIni) {
+      const milik = (getAuthSession() || {}).username;
+      if (drafHadir.ekskul !== ekskul || drafHadir.milik !== milik) drafHadir = { ekskul, milik, tgl: hariIni, materi: '', cari: '', kelas: '', isi: {} };
+      setTimeout(saringHadir, 0);
+      return drafHadir;
+    }
+
+    // Urutan: tanda yang baru dipilih, lalu yang sudah tersimpan di tanggal itu, lalu Hadir.
+    function statusHadir(draf, ekskul, nis) {
+      if (draf.isi[nis]) return draf.isi[nis];
+      const ada = state.presensi.find(p => p.ekskulId === ekskul && p.tanggal === draf.tgl && p.nis === nis);
+      return ada && PILIHAN_HADIR.some(x => x[0] === ada.status) ? ada.status : 'Hadir';
+    }
+
+    function gantiTanggalHadir(tgl) {
+      const ada = state.presensi.find(p => p.ekskulId === drafHadir.ekskul && p.tanggal === tgl);
+      drafHadir.tgl = tgl; drafHadir.isi = {}; drafHadir.materi = ada ? ada.materi || '' : '';
+      renderCurrentPage();
+      if (ada) showToast('Kehadiran tanggal ini sudah pernah disimpan. Anda bisa memperbaikinya.', 'info');
+    }
+
+    function tandaiHadir(baris, nilai) {
+      const sel = baris.querySelector('.presensi-status-select');
+      sel.value = nilai; drafHadir.isi[sel.dataset.nis] = nilai;
+      baris.querySelectorAll('.hadir-pilih button').forEach(b => b.setAttribute('aria-pressed', b.dataset.nilai === nilai));
+    }
+
+    function pilihHadir(tombol) {
+      tandaiHadir(tombol.closest('.hadir-siswa'), tombol.dataset.nilai);
+      saringHadir();
+    }
+
+    // Hanya mengatur baris yang tampil. Menyimpan tetap mencakup semua siswa.
+    function saringHadir() {
+      const baris = [...document.querySelectorAll('.hadir-siswa')];
+      if (!baris.length) return;
+      const kata = kunciNama(drafHadir.cari), pilih = document.getElementById('hadirKelas').value;
+      let tampil = 0;
+      baris.forEach(b => {
+        const cocok = b.dataset.cari.includes(kata) && (!pilih || b.dataset.kelas === pilih);
+        b.style.display = cocok ? '' : 'none';
+        if (cocok) tampil++;
+      });
+      const hadir = baris.filter(b => b.querySelector('.presensi-status-select').value === 'Hadir').length;
+      document.getElementById('hadirJumlah').textContent = hadir + ' dari ' + baris.length + ' hadir';
+      document.getElementById('hadirInfo').textContent = kata || pilih ? 'Menampilkan ' + tampil + ' siswa' : 'Cukup ubah siswa yang tidak datang';
+      document.querySelector('.hadir-kosong').hidden = tampil > 0;
+    }
+
+    function bersihkanSaringHadir() {
+      drafHadir.cari = ''; drafHadir.kelas = '';
+      document.getElementById('hadirCari').value = ''; document.getElementById('hadirKelas').value = '';
+      saringHadir();
+    }
+
     function setHadirSemua() {
-      document.querySelectorAll('.presensi-status-select').forEach(sel => { sel.value = 'Hadir'; });
+      document.querySelectorAll('.hadir-siswa').forEach(b => tandaiHadir(b, 'Hadir'));
+      saringHadir();
       showToast('Seluruh anggota ditandai Hadir.');
     }
 
@@ -1632,6 +1585,7 @@
         else state.presensi.unshift(rec);
         newRecords.push(rec);
       });
+      drafHadir.isi = {};
       saveState();
       renderCurrentPage();
       const kirim = await pushToDatabase('simpanPresensi', { records: newRecords });
@@ -2029,65 +1983,7 @@
               </table>
             </div>
 
-            <!-- RIWAYAT PERTEMUAN & CATATAN PENGGANTI -->
-            <div>
-              <h4 class="font-bold text-xs text-slate-600 uppercase mb-2">Riwayat Kehadiran & Catatan Pengganti (${logs.length} Pertemuan)</h4>
-              <div class="overflow-x-auto rounded-xl border border-slate-200">
-                <table class="w-full text-left text-xs">
-                  <thead class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
-                    <tr>
-                      <th class="py-2.5 px-3">Tanggal & Jam</th>
-                      <th class="py-2.5 px-3">Unit Ekskul</th>
-                      <th class="py-2.5 px-3">Pembina</th>
-                      <th class="py-2.5 px-3">Status</th>
-                      <th class="py-2.5 px-3">Catatan Pengganti & Materi</th>
-                      ${canEdit ? `<th class="py-2.5 px-3 text-center">Aksi</th>` : ''}
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100">
-                    ${logs.length === 0
-                      ? `<tr><td colspan="${canEdit ? 6 : 5}" class="py-6 text-center text-slate-400">Belum ada catatan kehadiran pembina pada periode ini.</td></tr>`
-                      : logs.map(r => {
-                        const eks = getEkskulById(r.ekskulId);
-                        const stColor = r.status === 'Hadir'
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : r.status === 'Digantikan'
-                          ? 'bg-amber-100 text-amber-800'
-                          : r.status === 'Izin'
-                          ? 'bg-blue-100 text-blue-700'
-                          : r.status === 'Sakit'
-                          ? 'bg-orange-100 text-orange-700'
-                          : 'bg-rose-100 text-rose-700';
-                        const penggantiHtml = r.status === 'Digantikan'
-                          ? `<div class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 mb-1">
-                               <strong>Pengganti:</strong> ${r.namaPengganti || '-'}<br/>
-                               <span class="text-amber-800">Catatan: ${r.catatanPengganti || '-'}</span>
-                             </div>`
-                          : '';
-                        return `
-                          <tr>
-                            <td class="py-2.5 px-3 whitespace-nowrap">
-                              <div class="font-semibold text-slate-800">${r.tanggal}</div>
-                              <div class="text-[10px] text-slate-400">${r.bulan} • ${r.jamMulai || '15:00'}-${r.jamSelesai || '17:00'}</div>
-                            </td>
-                            <td class="py-2.5 px-3 font-bold text-slate-800">${eks.nama}</td>
-                            <td class="py-2.5 px-3">${r.namaPembina}</td>
-                            <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full font-bold text-[11px] ${stColor}">${r.status}</span></td>
-                            <td class="py-2.5 px-3">
-                              ${penggantiHtml}
-                              <div class="text-slate-600">${r.materi || '-'}</div>
-                            </td>
-                            ${canEdit ? `<td class="py-2.5 px-3 text-center">
-                              <button onclick="hapusPresensiPembina('${r.id}')" title="Hapus catatan" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">
-                                <i class="fa-solid fa-trash-can"></i>
-                              </button>
-                            </td>` : ''}
-                          </tr>`;
-                      }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <div id="log_pembina">${logHTML('pembina', logs)}</div>
           </div>
         </div>
       `;
@@ -2928,7 +2824,7 @@
             type: 'bar',
             data: {
               labels: siswaKelas.length > 0 ? siswaKelas.map(s => s.nama + ' • ' + getEkskulById(s.ekskulId).nama) : ['Belum ada siswa'],
-              datasets: [{ label: 'Persentase Kehadiran (%)', data: siswaKelas.map(persenKehadiran), backgroundColor: '#3B82F6', borderRadius: 8 }]
+              datasets: [{ label: 'Persentase Kehadiran (%)', data: siswaKelas.map(persenKehadiran), backgroundColor: '#2F7A4B', borderRadius: 8 }]
             },
             options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
           });
@@ -3216,7 +3112,7 @@
       akunF.hal = Math.min(Math.max(1, akunF.hal), jmlHal);
       const awal = (akunF.hal - 1) * AKUN_PER_HAL, tampil = list.slice(awal, awal + AKUN_PER_HAL);
       const belum = sandiSiswa ? list.filter(u => u.peran === 'Peserta' && !sandiSiswa[u.username]).length : 0;
-      const kosong = state.usersList.length ? 'Tidak ada akun yang cocok dengan filter ini.' : 'Belum ada akun yang dimuat. Klik <strong>Sinkron Data</strong> di atas atau <strong>+ Tambah Akun</strong>.';
+      const kosong = state.usersList.length ? 'Tidak ada akun yang cocok dengan filter ini.' : 'Belum ada akun yang dimuat. Klik <strong>Sinkron Data</strong> di atas atau <strong>Tambah Akun</strong>.';
       return `
         ${belum ? `<div class="akun-belum">
           <p><strong>${belum} siswa belum punya salinan sandi.</strong> Akunnya dibuat sebelum fitur ini ada, jadi sandinya tidak bisa ditampilkan. Punya Excel akun yang dulu diunduh? Pakai pilihan pertama supaya sandi siswa tidak berubah.</p>
@@ -3355,17 +3251,24 @@
       await muatSandi().catch(() => {});
     }
 
+    const isiEkskul = id => state.pendaftaran.filter(p => p.ekskulId === id && p.tahun === state.pengaturan.tahunAktif && p.status === 'Aktif').length;
+
     function renderMasterView(el) {
       if (!state.usersList) state.usersList = [];
+      const tab = state.masterTab === 'akun' ? 'akun' : 'ekskul';
       el.innerHTML = `
         <div class="space-y-6">
           ${daftarPembinaMenungguHTML()}
-          <!-- Bagian 1: Manajemen Akun Pengguna -->
-          <div class="card-soft p-6 space-y-4">
+          <div class="tab-baris">
+            <button type="button" aria-pressed="${tab === 'ekskul'}" onclick="state.masterTab='ekskul'; renderCurrentPage();">${state.ekskulList.length} ekskul</button>
+            <button type="button" aria-pressed="${tab === 'akun'}" onclick="state.masterTab='akun'; renderCurrentPage();">${state.usersList.length} akun</button>
+          </div>
+          <!-- Tab akun -->
+          <div class="card-soft p-6 space-y-4 ${tab === 'akun' ? '' : 'hidden'}">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="text-lg font-bold text-slate-800">Manajemen Akun Pengguna Sistem</h2>
-                <p class="text-xs text-slate-400">Tambahkan, impor massal dari Excel/CSV, atau kelola akun Kepsek, Pembina, Peserta (NIS), dan Wali Kelas</p>
+                <h2 class="text-lg font-bold text-slate-800">Akun pengguna</h2>
+                <p class="text-xs text-slate-400">Akun siswa, pembina, wali kelas, kesiswaan, dan kepala sekolah</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="downloadTemplateExcel('akun')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
@@ -3377,7 +3280,7 @@
                 </label>
                 <button onclick="document.getElementById('formTambahAkunBox').classList.toggle('hidden')"
                   class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-2 shadow-sm cursor-pointer">
-                  <i class="fa-solid fa-user-plus"></i> + Tambah Akun
+                  <i class="fa-solid fa-user-plus"></i> Tambah Akun
                 </button>
               </div>
             </div>
@@ -3426,12 +3329,12 @@
             <div id="akunDaftar">${daftarAkunHTML()}</div>
           </div>
 
-          <!-- Bagian 2: Master Unit Ekstrakurikuler -->
-          <div class="card-soft p-6 space-y-4">
+          <!-- Tab ekskul -->
+          <div class="card-soft p-6 space-y-4 ${tab === 'ekskul' ? '' : 'hidden'}">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="text-lg font-bold text-slate-800">Master Data Unit Ekstrakurikuler & Pembina</h2>
-                <p class="text-xs text-slate-400">Kelola atau impor massal unit ekstrakurikuler dari template Excel/CSV</p>
+                <h2 class="text-lg font-bold text-slate-800">Ekskul dan pembina</h2>
+                <p class="text-xs text-slate-400">Cukup isi nama pembina di sini. Akun loginnya dibuat otomatis saat disimpan.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="downloadTemplateExcel('ekskul')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
@@ -3442,24 +3345,23 @@
                   <input type="file" accept=".xlsx,.xls,.csv" onchange="handleImportExcel(event, 'ekskul')" class="hidden" />
                 </label>
                 <button onclick="openTambahEkskulModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-2 shadow-sm cursor-pointer">
-                  <i class="fa-solid fa-plus"></i> + Tambah Ekskul
+                  <i class="fa-solid fa-plus"></i> Tambah Ekskul
                 </button>
               </div>
             </div>
+            ${pembinaTanpaAkunHTML()}
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-500 uppercase border-y border-slate-200">
-                  <tr><th class="py-3 px-4">ID</th><th class="py-3 px-4">Nama Ekskul</th><th class="py-3 px-4">Kategori</th><th class="py-3 px-4">Pembina</th><th class="py-3 px-4">Jadwal</th><th class="py-3 px-4">Kuota</th><th class="py-3 px-4 text-right">Aksi</th></tr>
+                  <tr><th class="py-3 px-4">Ekskul</th><th class="py-3 px-4">Pembina</th><th class="py-3 px-4">Jadwal</th><th class="py-3 px-4">Peserta</th><th class="py-3 px-4 text-right">Aksi</th></tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${state.ekskulList.length === 0 ? `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada unit ekstrakurikuler. Klik <strong>+ Tambah Ekskul</strong> untuk menambahkan.</td></tr>` : state.ekskulList.map(e => `
+                  ${state.ekskulList.length === 0 ? `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada unit ekstrakurikuler. Klik <strong>Tambah Ekskul</strong> untuk menambahkan.</td></tr>` : state.ekskulList.map(e => `
                     <tr>
-                      <td class="py-3 px-4 font-mono">${e.id}</td>
-                      <td class="py-3 px-4 font-bold text-slate-800">${e.nama}</td>
-                      <td class="py-3 px-4">${e.kategori}</td>
-                      <td class="py-3 px-4">${e.pembina}</td>
+                      <td class="py-3 px-4"><strong class="text-slate-800">${mdEsc(e.nama)}</strong><div class="text-slate-500">${mdEsc(e.id)}${e.kategori && e.kategori !== '-' ? ', ' + mdEsc(e.kategori) : ''}</div></td>
+                      <td class="py-3 px-4">${e.pembina}${akunPembina(e.id) ? `<div class="text-slate-500">Login: ${mdEsc(akunPembina(e.id).username)}</div>` : '<div class="text-amber-700 font-semibold">Belum punya akun</div>'}</td>
                       <td class="py-3 px-4">${e.jadwal}</td>
-                      <td class="py-3 px-4 font-bold">${e.kuota}</td>
+                      <td class="py-3 px-4 isi-kuota">${isiEkskul(e.id)} dari ${e.kuota}<span class="lintasan"><i style="width:${Math.min(100, Math.round(isiEkskul(e.id) / (Number(e.kuota) || 1) * 100))}%"></i></span></td>
                       <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
                         <button onclick="openEditEkskulModal('${e.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold cursor-pointer"><i class="fa-solid fa-pen mr-1"></i> Edit</button>
                         <button onclick="confirmHapusEkskul('${e.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold cursor-pointer"><i class="fa-solid fa-trash mr-1"></i> Hapus</button>
@@ -3623,6 +3525,7 @@
       renderCurrentPage();
       const kirim = await pushToDatabase('tambahEkskul', obj);
       notifySaved(kirim, 'Unit ekskul "' + nama + '" berhasil ditambahkan & diunggah!', 'success');
+      if (kirim.success) await buatAkunPembina([newId]);
     }
 
     function openEditEkskulModal(ekskulId) {
@@ -3674,12 +3577,17 @@
       const obj = { id: ekskulId, nama, kategori, jadwal, kuota, pembina, kalimatInti };
 
       const idx = state.ekskulList.findIndex(x => x.id === ekskulId);
+      const pembinaLama = idx > -1 ? state.ekskulList[idx].pembina : '';
       if (idx > -1) state.ekskulList[idx] = obj;
       saveState();
       closeCrudModal();
       renderCurrentPage();
       const kirim = await pushToDatabase('editEkskul', obj);
       notifySaved(kirim, 'Data ekstrakurikuler "' + nama + '" berhasil diperbarui.', 'success');
+      if (!kirim.success || state.currentRole !== 'Koordinator') return;
+      const akun = akunPembina(ekskulId);
+      if (!akun) return buatAkunPembina([ekskulId]);
+      if (namaInti(pembinaLama) !== namaInti(pembina) && namaInti(akun.nama) !== namaInti(pembina)) tanyaGantiPembina(obj, akun);
     }
 
     function confirmHapusEkskul(ekskulId) {
@@ -3885,6 +3793,9 @@
           { Username_NIS_NIP: '2026001', Nama_Lengkap: 'Contoh Peserta', Peran: 'Peserta', Kelas_Atau_EkskulID: 'XI-A', Password: '' },
           { Username_NIS_NIP: 'pembina1', Nama_Lengkap: 'Contoh Pembina', Peran: 'Pembina', Kelas_Atau_EkskulID: 'EKS-01', Password: '' }
         ];
+        // Pembina di Master Ekskul yang belum punya akun langsung terisi, jadi tinggal diimpor.
+        const pembina = pembinaTanpaAkun();
+        if (pembina.length) rows = pembina;
         fileName = 'Template_Import_Akun.xlsx';
       } else if (type === 'ekskul') {
         rows = [{ ID_Ekskul: 'EKS-01', Nama_Ekskul: 'Pramuka', Kategori: 'Kepanduan', Pembina: 'Nama Pembina', Jadwal: 'Jumat, 15:00', Kuota: 40, Kalimat_Inti_Rapor: 'menguasai teknik kepramukaan dan kedisiplinan' }];
@@ -3901,7 +3812,7 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Template');
       XLSX.writeFile(wb, fileName);
-      showToast('Template ' + fileName + ' berhasil diunduh.');
+      showToast(type === 'akun' && pembinaTanpaAkun().length ? 'Template berisi ' + rows.length + ' pembina yang belum punya akun. Periksa, lalu klik Import Akun.' : 'Template ' + fileName + ' berhasil diunduh.');
     }
 
     function exportDataExcel(type) {
@@ -3951,19 +3862,15 @@
             await syncAllWithDatabase();
             return tampilkanHasilImporPeserta(hasil);
           } else if (type === 'akun') {
-            if (!state.usersList) state.usersList = [];
-            jsonRows.forEach((r, idx) => {
-              const username = String(r.Username_NIS_NIP || r.Username || '').trim();
-              const nama = String(r.Nama_Lengkap || r.Nama || '').trim();
-              const peran = String(r.Peran || 'Peserta').trim();
-              const extra = String(r.Kelas_Atau_EkskulID || '-').trim();
-              if (username && nama) {
-                const rec = { id: 'USR-' + Date.now() + '-' + idx, username, nama, peran, kelas: (peran === 'Peserta' || peran === 'Wali Kelas') ? extra : '-', ekskulId: peran === 'Pembina' ? extra : '-', password: String(r.Password || '') };
-                const { password, ...tanpaSandi } = rec;
-                state.usersList.unshift(tanpaSandi);
-                importedRecords.push(rec);
-              }
-            });
+            const { siap, dilewati } = periksaImporAkun(jsonRows);
+            e.target.value = '';
+            if (!siap.length) return tampilkanHasilImporAkun([], dilewati, []);
+            if (!navigator.onLine) return showToast('Impor akun butuh koneksi internet.', 'warning');
+            showToast('Membuat ' + siap.length + ' akun...', 'info');
+            const hasil = await pushToDatabase('importBatchData', { importType: 'akun', records: siap });
+            if (!hasil.success) return;
+            await syncAllWithDatabase();
+            return tampilkanHasilImporAkun(siap, dilewati, hasil.sandiDibuat || []);
           } else if (type === 'ekskul') {
             jsonRows.forEach((r, idx) => {
               const nama = String(r.Nama_Ekskul || r.Nama || '').trim();
@@ -3990,15 +3897,9 @@
           saveState();
           renderCurrentPage();
           const kirim = await pushToDatabase('importBatchData', { importType: type, records: importedRecords });
-          if (type === 'akun' && !kirim.success && !kirim.localOnly) {
-            const batal = new Set(importedRecords.map(r => r.id));
-            state.usersList = state.usersList.filter(u => !batal.has(u.id));
-            saveState();
-            renderCurrentPage();
-          }
-          if (type === 'akun' && kirim.success) {
+          if (type === 'ekskul' && kirim.success) {
             await syncAllWithDatabase();
-            if ((kirim.sandiDibuat || []).length) tampilkanSandiBaru(kirim.sandiDibuat, kirim.sandiDibuat.length + ' akun tidak punya sandi atau sandinya terlalu mudah ditebak, jadi server membuatkan sandi acak.');
+            await buatAkunPembina(importedRecords.map(r => r.id));
           }
           notifySaved(kirim, `Berhasil mengimpor ${importedRecords.length} baris data & mengunggah ke database!`);
         } catch (err) {
@@ -4007,6 +3908,129 @@
         e.target.value = '';
       };
       reader.readAsBinaryString(file);
+    }
+
+    /* ---------- Impor akun: setiap baris diperiksa dulu, yang meragukan dilewati beserta alasannya ---------- */
+    const PERAN_DIKENAL = {
+      peserta: 'Peserta', siswa: 'Peserta', pesertadidik: 'Peserta', murid: 'Peserta',
+      pembina: 'Pembina', pembinaekskul: 'Pembina', gurupembina: 'Pembina', pelatih: 'Pembina',
+      walikelas: 'Wali Kelas', wali: 'Wali Kelas', kepsek: 'Kepsek', kepalasekolah: 'Kepsek',
+      kesiswaan: 'Kesiswaan', koordinator: 'Koordinator'
+    };
+    const hurufSaja = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    function periksaImporAkun(baris) {
+      const siap = [], dilewati = [], dipakai = new Set((state.usersList || []).map(u => kunciNama(u.username)));
+      baris.forEach((asli, i) => {
+        const r = Object.fromEntries(Object.entries(asli).map(([k, v]) => [hurufSaja(k), String(v == null ? '' : v).trim()]));
+        const ambil = (...k) => k.map(x => r[x]).find(Boolean) || '';
+        const username = ambil('usernamenisnip', 'username', 'nis', 'nisn', 'nip'), nama = ambil('namalengkap', 'nama');
+        const tulisan = ambil('peran', 'role'), peran = PERAN_DIKENAL[hurufSaja(tulisan)];
+        const unit = ambil('kelasatauekskulid', 'kelas', 'ekskulid', 'idekskul', 'ekskul');
+        const lewati = sebab => dilewati.push({ baris: i + 2, nama: nama || username, sebab });
+        if (!username && !nama) return;
+        if (!username) return lewati('Username kosong');
+        if (!nama) return lewati('Nama kosong');
+        if (!tulisan) return lewati('Kolom Peran kosong');
+        if (!peran) return lewati('Peran "' + tulisan + '" tidak dikenal. Pakai: Peserta, Pembina, Wali Kelas, Kepsek, Kesiswaan, atau Koordinator');
+        if (dipakai.has(kunciNama(username))) return lewati('Username "' + username + '" sudah dipakai akun lain');
+        let kelas = '-', ekskulId = '-';
+        if (peran === 'Pembina') {
+          const cocok = state.ekskulList.filter(e => kunciNama(e.id) === kunciNama(unit));
+          if (!cocok.length) cocok.push(...state.ekskulList.filter(e => kunciNama(e.nama) === kunciNama(unit)));
+          if (!unit) return lewati('ID ekskul belum diisi');
+          if (!cocok.length) return lewati('Ekskul "' + unit + '" tidak ada di Master Ekskul');
+          if (cocok.length > 1) return lewati('Nama ekskul "' + unit + '" ada ' + cocok.length + '. Isi dengan ID-nya: ' + cocok.map(e => e.id).join(' atau '));
+          ekskulId = cocok[0].id;
+        } else if (peran === 'Peserta' || peran === 'Wali Kelas') {
+          if (!unit) return lewati('Kelas belum diisi');
+          kelas = unit;
+        }
+        dipakai.add(kunciNama(username));
+        siap.push({ username, nama, peran, kelas, ekskulId, password: ambil('password', 'katasandi', 'sandi') });
+      });
+      return { siap, dilewati };
+    }
+
+    function tampilkanHasilImporAkun(siap, dilewati, sandi) {
+      sandiTampil = sandi;
+      const jumlah = {}; siap.forEach(s => { jumlah[s.peran] = (jumlah[s.peran] || 0) + 1; });
+      const rincian = Object.entries(jumlah).map(([p, n]) => n + ' ' + (p === 'Peserta' ? 'Siswa' : p)).join(', ');
+      const tabel = (kepala, isi) => `<div class="max-h-56 overflow-auto border border-slate-200 rounded-xl p-3"><table class="w-full text-xs"><thead><tr class="text-left text-slate-500">${kepala.map(k => `<th class="pr-3">${k}</th>`).join('')}</tr></thead><tbody>${isi}</tbody></table></div>`;
+      openCrudModal('Hasil impor akun', 'fa-file-import', `
+        <div class="space-y-3 text-sm">
+          <p>${siap.length ? `<strong class="text-emerald-700">${siap.length} akun dibuat</strong>: ${mdEsc(rincian)}.` : '<strong class="text-rose-700">Tidak ada akun yang dibuat.</strong>'}</p>
+          ${dilewati.length ? `<p class="font-semibold text-rose-700">${dilewati.length} baris dilewati. Perbaiki di Excel, lalu impor lagi:</p>
+          ${tabel(['Baris', 'Nama', 'Alasan'], dilewati.map(d => `<tr><td class="py-1.5 pr-3">${d.baris}</td><td class="py-1.5 pr-3">${mdEsc(d.nama)}</td><td class="py-1.5 text-rose-700">${mdEsc(d.sebab)}</td></tr>`).join(''))}` : ''}
+          ${sandi.length ? `<p>Kata sandi yang dibuatkan. Sandi guru dan pegawai <strong>hanya tampil sekali</strong>, jadi unduh sekarang.</p>
+          ${tabel(['Username', 'Nama', 'Sandi'], sandi.slice(0, 200).map(d => `<tr><td class="py-1 pr-3 font-mono">${mdEsc(d.Username)}</td><td class="py-1 pr-3">${mdEsc(d.Nama || '')}</td><td class="py-1 font-mono font-bold">${mdEsc(d.Kata_Sandi)}</td></tr>`).join(''))}
+          <button type="button" onclick="unduhSandiBaru()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer">Unduh daftar sandi (Excel)</button>` : ''}
+          <button type="button" onclick="closeCrudModal()" class="w-full py-2.5 rounded-xl bg-slate-100 font-bold cursor-pointer">Selesai</button>
+        </div>`);
+    }
+
+    /* ---------- Akun pembina dibuat otomatis dari Master Ekskul ---------- */
+    const namaInti = n => hurufSaja(String(n || '').split(',')[0]);
+    const akunPembina = ekskulId => (state.usersList || []).find(u => u.peran === 'Pembina' && u.ekskulId === ekskulId);
+
+    // Tanpa ids = semua ekskul yang pembinanya belum punya akun.
+    let sedangBuatAkunPembina = false;
+    async function buatAkunPembina(ids) {
+      if (state.currentRole !== 'Koordinator' || sedangBuatAkunPembina) return false;
+      const baris = pembinaTanpaAkun().filter(b => !ids || ids.includes(b.Kelas_Atau_EkskulID));
+      if (!baris.length) return false;
+      if (!navigator.onLine) { showToast('Akun pembina belum dibuat karena tidak ada internet.', 'warning'); return false; }
+      sedangBuatAkunPembina = true;
+      try {
+        showToast('Membuat ' + baris.length + ' akun pembina...', 'info');
+        const hasil = await pushToDatabase('importBatchData', { importType: 'akun', records: baris.map(b => ({ username: b.Username_NIS_NIP, nama: b.Nama_Lengkap, peran: 'Pembina', kelas: '-', ekskulId: b.Kelas_Atau_EkskulID, password: '' })) });
+        if (!hasil.success) return false;
+        // Sandi ditampilkan lebih dulu, supaya tidak hilang bila sinkron terputus.
+        tampilkanSandiBaru(hasil.sandiDibuat || [], (hasil.sandiDibuat || []).length + ' akun pembina sudah dibuat. Berikan username dan sandi ini ke masing-masing pembina.');
+        await syncAllWithDatabase();
+        return true;
+      } finally { sedangBuatAkunPembina = false; }
+    }
+
+    function tanyaGantiPembina(eks, akun) {
+      openCrudModal('Pembina ' + mdEsc(eks.nama) + ' diganti?', 'fa-user-pen', `
+        <div class="space-y-3 text-sm">
+          <p>Ekskul ini masih memakai akun <strong>${mdEsc(akun.nama)}</strong> (${mdEsc(akun.username)}), sedangkan nama pembinanya sekarang <strong>${mdEsc(eks.pembina)}</strong>.</p>
+          <button type="button" onclick="gantiAkunPembina('${mdEsc(eks.id)}')" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold cursor-pointer">Orangnya berbeda: buat akun baru, hapus akun lama</button>
+          <button type="button" onclick="closeCrudModal()" class="w-full py-2.5 rounded-xl bg-slate-100 font-bold cursor-pointer">Orangnya sama: biarkan akunnya</button>
+        </div>`);
+    }
+
+    async function gantiAkunPembina(ekskulId) {
+      const lama = akunPembina(ekskulId);
+      closeCrudModal();
+      if (lama) {
+        const h = await pushToDatabase('hapusUser', { username: lama.username, userId: lama.id });
+        if (!h.success) return;
+        state.usersList = state.usersList.filter(u => u !== lama && u.username !== lama.username);
+        saveState();
+      }
+      await buatAkunPembina([ekskulId]);
+    }
+
+    function pembinaTanpaAkunHTML() {
+      const n = pembinaTanpaAkun().length;
+      return n ? `<div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+        <span><strong>${n} pembina belum punya akun login.</strong> Username dan sandinya dibuatkan otomatis.</span>
+        <button onclick="buatAkunPembina()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Buat ${n} akun pembina</button></div>` : '';
+    }
+
+    // Baris siap impor untuk pembina di Master Ekskul yang belum punya akun.
+    function pembinaTanpaAkun() {
+      const punya = new Set((state.usersList || []).filter(u => u.peran === 'Pembina').map(u => u.ekskulId));
+      const dipakai = new Set((state.usersList || []).map(u => kunciNama(u.username)));
+      return state.ekskulList.filter(e => !punya.has(e.id) && String(e.pembina || '').replace(/[-\s]/g, '')).map(e => {
+        const dasar = String(e.pembina).split(',')[0].toLowerCase().replace(/[^a-z\s]/g, '').trim().split(/\s+/).slice(0, 2).join('.') || 'pembina';
+        let username = dasar, n = 2;
+        while (dipakai.has(username)) username = dasar + n++;
+        dipakai.add(username);
+        return { Username_NIS_NIP: username, Nama_Lengkap: e.pembina, Peran: 'Pembina', Kelas_Atau_EkskulID: e.id, Password: '' };
+      });
     }
 
     function role_pembinaEkskul() {
@@ -4049,7 +4073,7 @@
             <div>Username: <strong>${mdEsc(d.username)}</strong></div>
             <div>Sandi&nbsp;&nbsp;&nbsp;: <strong id="sandiBaru">${mdEsc(d.sandi)}</strong></div>
           </div>
-          <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('Username: ${mdEsc(d.username)}\nSandi: ${mdEsc(d.sandi)}').then(()=>showToast('Tersalin.','success'))" class="w-full py-2.5 rounded-xl bg-slate-100 font-bold cursor-pointer">Salin</button>
+          <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('Username: ${mdEsc(d.username)}\\nSandi: ${mdEsc(d.sandi)}').then(()=>showToast('Tersalin.','success'))" class="w-full py-2.5 rounded-xl bg-slate-100 font-bold cursor-pointer">Salin</button>
           <button type="button" onclick="closeCrudModal()" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold cursor-pointer">Selesai</button>
         </div>`);
     }
@@ -4150,6 +4174,9 @@
       `;
       siapkanFormMerek();
       el.insertAdjacentHTML('beforeend', kartuMasterHTML());
+      el.insertAdjacentHTML('beforeend', `<section class="kotak"><div class="kotak-kepala"><h2>Kosongkan data</h2></div>
+        <p class="kosong-info" style="padding:0">Menghapus data yang sudah diisi. Dipakai hanya saat memulai dari awal.</p>
+        <div><button type="button" onclick="confirmClearKoordinatorData()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold cursor-pointer">Reset / Kosongkan Data</button></div></section>`);
       mdMuat();
     }
 
@@ -4349,7 +4376,7 @@
       const skala = merekLogo ? document.getElementById('merekSkala').value / 100 : 1;
       ['merekKotak', 'merekBulat'].forEach(id => {
         const c = document.getElementById(id);
-        if (c) c.getContext('2d').drawImage(Merek.lukis(gambar, 192, merekLogo || tersimpan ? warna : '#2563EB', skala), 0, 0);
+        if (c) c.getContext('2d').drawImage(Merek.lukis(gambar, 192, merekLogo || tersimpan ? warna : '#14532D', skala), 0, 0);
       });
     }
 
@@ -5132,7 +5159,7 @@
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.innerHTML = 'Masuk Sekarang <i class="fa-solid fa-arrow-right ml-1"></i>';
+          btn.innerHTML = 'Masuk';
         }
       }
     }

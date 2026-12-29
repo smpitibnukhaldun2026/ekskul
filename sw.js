@@ -1,7 +1,7 @@
 /* Service worker Appweb Ekskul.
  * Naikkan VERSION setiap kali Anda mengubah berkas aplikasi, supaya pengguna
  * mendapat pemberitahuan "Versi baru tersedia". */
-const VERSION = '2.6.0-pwa.1';
+const VERSION = '2.7.0-pwa.2';
 const APP_CACHE = 'ekskul-app-' + VERSION;
 const CDN_CACHE = 'ekskul-cdn-v1';
 const MEREK_CACHE = 'ekskul-merek'; // diisi js/merek.js: ikon & manifest pilihan Koordinator
@@ -20,7 +20,7 @@ const APP_FILES = [
 ];
 
 const FA = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/';
-const INTER_CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
 const CDN_FILES = [
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
   'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
@@ -29,7 +29,7 @@ const CDN_FILES = [
   FA + 'css/all.min.css',
   FA + 'webfonts/fa-solid-900.woff2',
   FA + 'webfonts/fa-regular-400.woff2',
-  INTER_CSS
+  FONT_CSS
 ];
 const CDN_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -39,7 +39,7 @@ async function simpanCdn(url) {
   if (await cache.match(url, { ignoreVary: true })) return;
   const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
   if (!res.ok) return;
-  if (url === INTER_CSS) {
+  if (url === FONT_CSS) {
     const css = await res.clone().text();
     const fonts = [...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map((m) => m[1]))];
     await Promise.allSettled(fonts.map(simpanCdn));
