@@ -168,7 +168,7 @@ Kolom dicocokkan lewat nama. Akun dan pengaturan yang sudah ada di spreadsheet b
 | Kepsek | Pendaftaran, presensi, anggaran, belanja | Menyetujui atau menolak ajuan anggaran |
 | Kesiswaan | Semua data kegiatan | - |
 | Pembina | Data ekskulnya | Peserta, presensi, nilai, ajuan, belanja, kuota, dan kalimat rapor ekskulnya |
-| Wali Kelas | Pendaftaran, presensi, nilai siswa kelasnya | - |
+| Wali Kelas | Pendaftaran, presensi, nilai siswa kelasnya | Memilihkan atau memindahkan ekskul siswa kelasnya |
 | Peserta | Data dirinya dan sisa kuota | Pendaftarannya sendiri, selama pendaftaran dibuka |
 
 Akun yang dihapus atau dinonaktifkan di sheet `Users` langsung kehilangan akses. Kolom `Peran`, `Kelas`, dan `Ekskul_ID` harus terisi benar karena menjadi dasar pembatasan.

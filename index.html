@@ -451,6 +451,7 @@
       }
       ['ekskulList', 'pendaftaran', 'presensi', 'presensiPembina', 'penilaian', 'ajuanAnggaran', 'laporanBelanja', 'usersList', 'honor']
         .forEach(k => { if (Array.isArray(d[k])) state[k] = d[k]; });
+      state.siswaKelas = Array.isArray(d.siswaKelas) ? d.siswaKelas : null; // null = bukan wali kelas, atau server belum diperbarui
       if (d.pengaturan) Merek.terapkan(Merek.dariPengaturan(state.pengaturan));
       saveState();
       renderCurrentPage();
@@ -777,6 +778,9 @@
       if (role === 'Koordinator') {
         tambah(pembinaMenunggu().length, 'pembina menunggu persetujuan akun', 'Mendaftar sendiri lewat SSO atau Google', 'Periksa pembina', "navigate('master')");
         tambah(pembinaTanpaAkun().length, 'pembina belum punya akun login', 'Username dan sandinya dibuatkan otomatis', 'Buka Master Ekskul', "state.masterTab='ekskul'; navigate('master')");
+      }
+      if (role === 'Wali Kelas' && state.siswaKelas) {
+        tambah(siswaPilihan().filter(s => !s.daftar.length).length, 'siswa belum punya ekskul', 'Kelas ' + (ROLE_PROFILES['Wali Kelas'].kelas || '-'), 'Pilihkan ekskul', "pilihWali.saring='belum'; navigate('walikelas')");
       }
       const unit = ekskulTerlihat().map(e => ({ id: e.id, nama: e.nama, pembina: e.pembina, jadwal: e.jadwal, n: aktifPeserta.filter(p => p.ekskulId === e.id).length, kuota: Number(e.kuota) || 0 }));
       const serapan = computeRekapBulanan(tahun, 'Semua').filter(x => x.totalAjuan || x.totalTerpakai).sort((a, b) => b.totalAjuan - a.totalAjuan);
@@ -2881,12 +2885,102 @@
       return log.length ? Math.round(log.filter(r => r.status === 'Hadir').length / log.length * 100) : null;
     }
 
+    /* ---------- Wali kelas memilihkan ekskul siswanya ---------- */
+    const pilihWali = { cari: '', saring: '' };
+
+    // Setiap siswa kelas ini beserta pendaftaran tahun berjalan (yang ditolak dianggap belum memilih).
+    function siswaPilihan() {
+      return (state.siswaKelas || []).map(s => ({ nis: s.nis, nama: s.nama, daftar: state.pendaftaran.filter(p => p.tahun === state.pengaturan.tahunAktif && p.status !== 'Ditolak' && kunciNama(p.nis) === kunciNama(s.nis)) }))
+        .sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+    }
+
+    function opsiEkskulWali(dipilih) {
+      return (dipilih ? '' : '<option value="">Pilih ekskul...</option>') + state.ekskulList.map(e => {
+        const sisa = Math.max(0, (Number(e.kuota) || 0) - (Number(e.terisi) || 0)), ini = e.id === dipilih;
+        const pembina = e.pembina && e.pembina !== '-' ? ' – ' + e.pembina.split(',')[0] : '';
+        return `<option value="${mdEsc(e.id)}" ${ini ? 'selected' : ''} ${!ini && !sisa ? 'disabled' : ''}>${mdEsc(e.nama + pembina)}${ini ? '' : sisa ? ' (sisa ' + sisa + ')' : ' (penuh)'}</option>`;
+      }).join('');
+    }
+
+    function pilihanWaliHTML() {
+      const kepala = isi => `<section class="card-soft p-6" id="pilihanWali"><h2 class="text-lg font-bold text-slate-800">Pilihan ekskul siswa</h2>${isi}</section>`;
+      if (!state.siswaKelas) return kepala('<p class="kosong-info">Fitur ini aktif setelah koordinator memperbarui berkas HakAkses di Apps Script.</p>');
+      const semua = siswaPilihan();
+      if (!semua.length) return kepala('<p class="kosong-info">Belum ada akun siswa di kelas ini. Hubungi koordinator.</p>');
+      const sudah = semua.filter(s => s.daftar.length).length;
+      return kepala(`
+        <p class="text-slate-500">Pilih ekskul lewat kotak di samping nama siswa. Pilihan langsung tersimpan dan aktif.</p>
+        <div class="hadir-saring">
+          <input type="search" aria-label="Cari nama siswa" placeholder="Cari nama siswa" value="${mdEsc(pilihWali.cari)}" oninput="pilihWali.cari=this.value; saringWali();" />
+          <select id="waliSaring" aria-label="Tampilkan" onchange="pilihWali.saring=this.value; saringWali();">
+            ${[['', 'Semua siswa'], ['belum', 'Belum memilih'], ['sudah', 'Sudah memilih']].map(([v, t]) => `<option value="${v}" ${v === pilihWali.saring ? 'selected' : ''}>${t}</option>`).join('')}
+          </select>
+          <div class="hadir-jumlah"><span><strong>${sudah} dari ${semua.length} siswa</strong> sudah punya ekskul</span></div>
+        </div>
+        ${semua.map(s => `<div class="hadir-siswa wali-siswa" data-cari="${mdEsc(kunciNama(s.nama + ' ' + s.nis))}" data-status="${s.daftar.length ? 'sudah' : 'belum'}">
+          <div><strong>${mdEsc(s.nama)}</strong><span>${mdEsc(s.nis)}</span></div>
+          <div class="wali-pilih">${(s.daftar.length ? s.daftar : [null]).map(d => `
+            <select aria-label="Ekskul ${mdEsc(s.nama)}" data-nis="${mdEsc(s.nis)}" data-daftar="${d ? mdEsc(d.id) : ''}" class="${d ? '' : 'belum'}" onchange="ubahEkskulWali(this)">${opsiEkskulWali(d ? d.ekskulId : '')}</select>
+            ${d && d.status !== 'Aktif' ? `<button type="button" class="tombol" data-daftar="${mdEsc(d.id)}" onclick="simpanEkskulWali('${mdEsc(s.nis)}', this.dataset.daftar, '${mdEsc(d.ekskulId)}')">Setujui</button>` : ''}`).join('')}</div>
+        </div>`).join('')}
+        <p class="wali-kosong kosong-info" hidden>Tidak ada siswa yang cocok.</p>`);
+    }
+
+    function saringWali() {
+      const kata = kunciNama(pilihWali.cari);
+      let tampil = 0;
+      document.querySelectorAll('.wali-siswa').forEach(b => {
+        const cocok = b.dataset.cari.includes(kata) && (!pilihWali.saring || b.dataset.status === pilihWali.saring);
+        b.style.display = cocok ? '' : 'none';
+        if (cocok) tampil++;
+      });
+      const k = document.querySelector('.wali-kosong');
+      if (k) k.hidden = tampil > 0;
+    }
+
+    function ubahEkskulWali(sel) {
+      const { nis, daftar } = sel.dataset, baru = sel.value, d = daftar && state.pendaftaran.find(p => p.id === daftar);
+      if (!baru) return;
+      if (!d) return simpanEkskulWali(nis, '', baru);
+      sel.value = d.ekskulId; // kembali dulu; berubah setelah dikonfirmasi
+      const a = getEkskulById(d.ekskulId), b = getEkskulById(baru);
+      openCrudModal('Pindahkan ekskul?', 'fa-right-left', `
+        <div class="space-y-3 text-sm">
+          <p><strong>${mdEsc(d.nama)}</strong> akan pindah dari <strong>${mdEsc(a.nama)}</strong> ke <strong>${mdEsc(b.nama)}</strong>. Catatan kehadiran dan nilai di ekskul lama tetap tersimpan.</p>
+          <button type="button" id="waliPindah" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold cursor-pointer">Ya, pindahkan</button>
+          <button type="button" onclick="closeCrudModal()" class="w-full py-2.5 rounded-xl bg-slate-100 font-bold cursor-pointer">Batal</button>
+        </div>`);
+      document.getElementById('waliPindah').onclick = () => { closeCrudModal(); simpanEkskulWali(nis, daftar, baru); };
+    }
+
+    async function simpanEkskulWali(nis, daftarId, ekskulId) {
+      const siswa = (state.siswaKelas || []).find(s => s.nis === nis), e = getEkskulById(ekskulId);
+      if (!siswa) return;
+      const terisi = (id, n) => { const x = state.ekskulList.find(y => y.id === id); if (x) x.terisi = Math.max(0, (Number(x.terisi) || 0) + n); };
+      let kirimAksi, isi;
+      const d = daftarId && state.pendaftaran.find(p => p.id === daftarId);
+      if (d) {
+        if (d.status === 'Aktif') terisi(d.ekskulId, -1);
+        Object.assign(d, { ekskulId, status: 'Aktif' });
+        kirimAksi = 'editPendaftaran'; isi = Object.assign({ daftarId: d.id }, d);
+      } else {
+        isi = { id: 'DFT-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), tahun: state.pengaturan.tahunAktif, semester: state.pengaturan.semesterAktif, nis, nama: siswa.nama, kelas: ROLE_PROFILES['Wali Kelas'].kelas, ekskulId, status: 'Aktif' };
+        state.pendaftaran.push(Object.assign({}, isi));
+        kirimAksi = 'simpanPendaftaran';
+      }
+      terisi(ekskulId, 1);
+      saveState();
+      renderCurrentPage();
+      notifySaved(await pushToDatabase(kirimAksi, isi), siswa.nama + ' masuk ' + e.nama + '.', 'success');
+    }
+
     function renderWaliKelasView(el) {
       const kelas = ROLE_PROFILES['Wali Kelas'].kelas || '-';
       const siswaKelas = state.pendaftaran.filter(p => p.kelas === kelas && p.tahun === state.pengaturan.tahunAktif && p.status === 'Aktif');
       const nilaiKelas = state.penilaian.filter(n => n.kelas === kelas && n.tahun === state.pengaturan.tahunAktif);
 
       el.innerHTML = `
+        ${pilihanWaliHTML()}
         <div class="card-soft p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -2915,6 +3009,7 @@
         </div>
       `;
 
+      saringWali();
       el.insertAdjacentHTML('beforeend', kehadiranBulananHTML());
 
       setTimeout(() => {

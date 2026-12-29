@@ -500,3 +500,10 @@ body { letter-spacing: 0; }
   #presensiTabContent .flex > select:disabled { display: none; } #presensiTabContent .card-soft > * + * { margin-top: 14px; }
 }
 @media (min-width: 768px) { .hanya-hp-blok { display: none; } }
+
+/* Wali kelas memilihkan ekskul */
+.nav-item.hidden { display: none; }
+.wali-pilih { flex: 0 0 420px; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.wali-pilih select { flex: 1 1 240px; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid #C9D3E1; border-radius: 8px; background: #FFFFFF; font-size: 15px; font-weight: 500; cursor: pointer; }
+.wali-pilih select.belum { border-color: #F9A08F; background: #FFF6F4; color: #A83522; }
+@media (max-width: 767px) { .wali-pilih { flex: 1 0 100%; width: 100%; } .wali-pilih select { width: 100%; max-width: 100%; font-size: 16px; } }
