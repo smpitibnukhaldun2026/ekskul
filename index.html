@@ -4921,6 +4921,7 @@
         if (appShell) appShell.classList.add('hidden');
         tampilkanLoginGoogle();
         hangatkanServer();
+        Merek.mulai(getActiveGasUrl());
       } else {
         state.currentRole = auth.role;
         const profile = ROLE_PROFILES[state.currentRole] || ROLE_PROFILES['Koordinator'];
@@ -5199,7 +5200,7 @@
       if (localStorage.getItem('appweb_ekskul_state_v2')) localStorage.removeItem('appweb_ekskul_state_v2');
       applyAuthView();
       const auth = getAuthSession();
-      Merek.mulai(auth ? '' : getActiveGasUrl());
+      if (auth) Merek.mulai('');
       if (location.search.includes('sso_kode')) {
         const kode = kodeSSO(), selesai = () => document.documentElement.classList.remove('sso-berjalan');
         if (kode) prosesSSO(kode).finally(selesai);

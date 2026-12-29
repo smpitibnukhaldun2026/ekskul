@@ -331,3 +331,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .login-kiri .js-merek-logo { background: #F2B134; color: #14532D; }
 @media (max-width: 1023px) { .login-kiri { padding: 24px; } .login-kiri > div:last-child, .login-kiri p { display: none; } .login-kiri .mb-8 { margin-bottom: 12px; } .login-kiri h2 { font-size: 20px; margin: 0; } }
 @media (min-width: 1024px) { .lg\:text-2xl { font-size: 26px; line-height: 1.2; } }
+
+/* Tombol SSO */
+.sso-btn { background: #FFFFFF; color: #14532D; border: 1px solid #14532D; border-radius: 8px; font-size: 15px; }
+.sso-btn:hover { background: #EEF5F0; }
+.sso-btn:disabled { color: #5B665F; border-color: #CFC9BA; cursor: progress; }

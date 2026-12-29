@@ -135,19 +135,39 @@ window.Merek = (function () {
     pasangManifest(aktif).catch((err) => console.warn('Ikon aplikasi belum terpasang:', err.message));
   }
 
-  // Dipanggil saat aplikasi dibuka: pakai yang tersimpan, lalu tanya server.
+  /* Tombol SSO. Alamatnya (bukan rahasia) diingat di perangkat supaya tombol langsung tampil.
+   * null = belum tahu, tombol tampil tetapi menunggu; '' = SSO tidak dipakai, tombol disembunyikan. */
+  const KUNCI_SSO = 'appweb_ekskul_sso';
+  function tampilkanSso(alamat) {
+    const kotak = document.getElementById('ssoLogin');
+    if (!kotak) return;
+    const btn = kotak.querySelector('button'), siap = /^https:\/\//.test(alamat || '');
+    kotak.hidden = alamat === '' || (alamat !== null && !siap);
+    kotak.dataset.alamat = siap ? alamat : '';
+    btn.disabled = !siap;
+    btn.lastChild.textContent = siap ? ' Masuk dengan SSO Sekolah' : ' Menyiapkan SSO Sekolah...';
+  }
+
+  // Dipanggil saat aplikasi dibuka dan setiap halaman login tampil: pakai yang tersimpan, lalu tanya server.
   async function mulai(gasUrl) {
     let simpanan = null;
     try { simpanan = JSON.parse(localStorage.getItem(KUNCI)); } catch (e) { /* abaikan */ }
     if (simpanan) terapkan(simpanan);
     if (!gasUrl) return;
+    let sso = null;
+    try { sso = localStorage.getItem(KUNCI_SSO); } catch (e) { /* abaikan */ }
+    tampilkanSso(sso);
     try {
       const res = await (await fetch(gasUrl + '?action=merek')).json();
       if (res.success && res.merek) terapkan(res.merek);
       // Alamat tombol SSO Master Data (bukan rahasia). Kosong = tombol disembunyikan.
-      const sso = document.getElementById('ssoLogin');
-      if (res.success && sso) { sso.hidden = !res.sso; sso.dataset.alamat = res.sso || ''; }
+      if (res.success) {
+        sso = res.sso || '';
+        tampilkanSso(sso);
+        try { localStorage.setItem(KUNCI_SSO, sso); } catch (e) { /* abaikan */ }
+      }
     } catch (e) { /* offline: pakai yang tersimpan */ }
+    if (sso === null) tampilkanSso(''); // server tidak menjawab dan alamatnya belum pernah diketahui
   }
 
   // Berkas siap unggah ke GitHub, supaya ikon juga benar sebelum service worker aktif.
