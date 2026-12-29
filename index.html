@@ -701,6 +701,10 @@
       });
     }
 
+    /* Untuk laporan cetak: hanya ekskul yang ajuannya disetujui pada periode itu, supaya hemat kertas.
+     * Ekskul yang sudah belanja tanpa ajuan tetap dicantumkan, agar jumlah totalnya cocok dengan rinciannya. */
+    const barisLaporan = (tahun, bulan) => computeRekapBulanan(tahun, bulan).filter(r => r.totalAjuan || r.totalTerpakai);
+
     function renderDashboardView(el) {
       const tahun = state.pengaturan.tahunAktif;
       const role = state.currentRole;
@@ -2614,9 +2618,13 @@
               <p class="text-xs text-slate-400">Setiap belanja otomatis terunggah ke database & dilampirkan pada Halaman 2 laporan PDF.</p>
             </div>
             ${role === 'Koordinator' ? `
+              <div class="flex flex-wrap items-center gap-2">
+              <select aria-label="Bulan laporan" onchange="state.laporanBulan=this.value; saveState();" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
+                ${['Semua', ...DAFTAR_BULAN_PRESENSI].map(b => `<option value="${b}" ${b === (state.laporanBulan || bulanSekarang()) ? 'selected' : ''}>${b === 'Semua' ? 'Semua bulan' : b}</option>`).join('')}
+              </select>
               <button onclick="openKoordinatorBelanjaReportPDF()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer">
-                <i class="fa-solid fa-file-pdf"></i> Print PDF Laporan & Lampiran Kwitansi Hal. 2
-              </button>` : ''}
+                <i class="fa-solid fa-file-pdf"></i> Cetak laporan & kwitansi
+              </button></div>` : ''}
           </div>
 
           <section id="saldoBelanja" class="saldo-kotak" aria-live="polite"></section>
@@ -4623,20 +4631,7 @@
     }
 
     function buildHalamanKeduaKwitansiHTML(belanjaList, periodeLabel) {
-      if (!belanjaList || belanjaList.length === 0) {
-        return `
-          <div class="page-break-before" style="margin-top:32px;padding-top:16px;border-top:2px dashed #CBD5E1;">
-            ${buildKopSuratHTML()}
-            <div style="text-align:center;margin-bottom:16px;">
-              <div style="font-size:14px;font-weight:800;text-transform:uppercase;text-decoration:underline;">LAMPIRAN KWITANSI & BUKTI PEMBELANJAAN PEMBINA</div>
-              <div style="font-size:11px;color:#475569;margin-top:2px;">Periode: ${periodeLabel}</div>
-            </div>
-            <div style="padding:24px;border:1px dashed #94A3B8;border-radius:10px;text-align:center;font-size:11px;color:#64748B;">
-              Belum ada data kwitansi pembelanjaan yang diunggah oleh Pembina pada periode ini.
-            </div>
-          </div>
-        `;
-      }
+      if (!belanjaList || !belanjaList.length) return '';
 
       return `
         <div class="page-break-before" style="margin-top:36px;padding-top:16px;">
@@ -4740,7 +4735,8 @@
     function openA4RekapPreview() {
       const tahun = state.rekapTahunFilter || state.pengaturan.tahunAktif;
       const bulan = state.rekapBulanFilter || 'Semua';
-      const rows = computeRekapBulanan(tahun, bulan);
+      const rows = barisLaporan(tahun, bulan);
+      if (!rows.length) return showToast('Belum ada ekskul yang ajuannya disetujui atau belanja pada periode ini.', 'warning');
       const grandAjuan = rows.reduce((s, r) => s + r.totalAjuan, 0);
       const grandPakai = rows.reduce((s, r) => s + r.totalTerpakai, 0);
       const grandSisa = grandAjuan - grandPakai;
@@ -4803,20 +4799,23 @@
 
     function openKoordinatorBelanjaReportPDF() {
       const tahun = state.pengaturan.tahunAktif;
-      const rows = computeRekapBulanan(tahun, 'Semua');
+      const bulan = state.laporanBulan || bulanSekarang();
+      const rows = barisLaporan(tahun, bulan);
+      const periode = bulan === 'Semua' ? 'Semester ' + state.pengaturan.semesterAktif : 'Bulan ' + bulan;
+      if (!rows.length) return showToast(`Belum ada ekskul yang ajuannya disetujui atau belanja (${bulan === 'Semua' ? 'semua bulan' : bulan} ${tahun}).`, 'warning');
       const totalAjuan = rows.reduce((s, r) => s + r.totalAjuan, 0);
       const totalPengeluaran = rows.reduce((s, r) => s + r.totalTerpakai, 0);
       const saldoAkhir = totalAjuan - totalPengeluaran;
-      const belanjaSemua = state.laporanBelanja.filter(b => tahun === b.tahun);
+      const belanjaSemua = state.laporanBelanja.filter(b => tahun === b.tahun && (bulan === 'Semua' || b.bulan === bulan));
       const p = state.pengaturan;
 
-      document.getElementById('modalDocTitle').textContent = 'Laporan Pertanggungjawaban (Hal. 1) & Lampiran Kwitansi Pembina (Hal. 2)';
+      document.getElementById('modalDocTitle').textContent = 'Laporan Pertanggungjawaban Belanja';
       document.getElementById('printArea').innerHTML = `
         <div>
           ${buildKopSuratHTML()}
           <div style="text-align:center;margin-bottom:14px;">
             <div style="font-size:14px;font-weight:800;text-transform:uppercase;">LAPORAN PERTANGGUNGJAWABAN ANGGARAN & BELANJA EKSKUL</div>
-            <div style="font-size:11px;color:#334155;">Tahun Anggaran ${tahun} • Semester ${p.semesterAktif}</div>
+            <div style="font-size:11px;color:#334155;">Tahun Anggaran ${tahun} • ${periode}</div>
           </div>
 
           <div class="avoid-break" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;">
@@ -4865,7 +4864,7 @@
             </tbody>
           </table>
 
-          <div style="font-size:11px;font-weight:800;margin-bottom:6px;">B. REKAP DAFTAR TRANSAKSI PEMBELANJAAN PEMBINA (${belanjaSemua.length} BERKAS — DETAIL KWITANSI DI HALAMAN 2)</div>
+          ${belanjaSemua.length ? `<div style="font-size:11px;font-weight:800;margin-bottom:6px;">B. REKAP DAFTAR TRANSAKSI PEMBELANJAAN PEMBINA (${belanjaSemua.length} BERKAS — DETAIL KWITANSI DI HALAMAN 2)</div>
           <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:18px;">
             <thead>
               <tr style="background:#F1F5F9;">
@@ -4889,7 +4888,7 @@
                   </tr>`;
               }).join('')}
             </tbody>
-          </table>
+          </table>` : '<div style="font-size:11px;margin-bottom:18px;">Belum ada belanja yang dicatat pada periode ini.</div>'}
 
           <div class="avoid-break" style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:24px;font-size:11px;">
             <div id="qrTargetBox"></div>
@@ -4898,9 +4897,9 @@
           </div>
         </div>
 
-        ${buildHalamanKeduaKwitansiHTML(belanjaSemua, `Tahun Anggaran ${tahun} • Semester ${p.semesterAktif}`)}
+        ${buildHalamanKeduaKwitansiHTML(belanjaSemua, `Tahun Anggaran ${tahun} • ${periode}`)}
       `;
-      openModalWithQR('LPJ-KOORDINATOR-' + tahun);
+      openModalWithQR('LPJ-KOORDINATOR-' + tahun + (bulan === 'Semua' ? '' : '-' + bulan));
     }
 
     function openModalWithQR(qrText) {
