@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Appweb Ekskul — Sistem Terintegrasi Ekstrakurikuler Sekolah</title>
   <meta name="description" content="Pendaftaran, presensi, penilaian, dan anggaran ekstrakurikuler sekolah.">
-  <meta name="theme-color" content="#14532D">
+  <meta name="theme-color" content="#0B2447">
   <meta name="apple-mobile-web-app-title" content="Ekskul">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="./manifest.json">
@@ -625,6 +625,9 @@
       state.currentPage = page;
       saveState();
       renderCurrentPage();
+      const isi = document.getElementById('mainContent');
+      isi.classList.remove('masuk'); void isi.offsetWidth; isi.classList.add('masuk');
+      clearTimeout(navigate.jeda); navigate.jeda = setTimeout(() => isi.classList.remove('masuk'), 900);
       if (window.innerWidth < 1024) {
         document.getElementById('sidebar').classList.add('-translate-x-full');
         document.getElementById('mobileOverlay').classList.add('hidden');
@@ -732,18 +735,22 @@
       const serapan = computeRekapBulanan(tahun, 'Semua').filter(x => x.totalAjuan || x.totalTerpakai).sort((a, b) => b.totalAjuan - a.totalAjuan);
 
       el.innerHTML = `
+        <div class="sapaan"><h2>Selamat datang, ${mdEsc((ROLE_PROFILES[role] || {}).fullName || (ROLE_PROFILES[role] || {}).name || role)}</h2><p>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
         ${tindakan.length ? `<section class="tindakan" aria-label="Perlu tindakan"><h2>Perlu tindakan Anda</h2>
           ${tindakan.map((t, i) => `<div><p><strong>${mdEsc(t.teks)}</strong><span>${mdEsc(t.ket)}</span></p><button type="button" class="tombol ${i ? '' : 'utama'}" onclick="${t.aksi}">${t.tombol}</button></div>`).join('')}
         </section>` : ''}
 
         <section class="angka-baris" aria-label="Ringkasan">
-          <div><span>${mdEsc(labelPeserta)}</span><strong>${aktifPeserta.length}</strong></div>
-          <div><span>Unit ekskul</span><strong>${state.ekskulList.length}</strong></div>
-          ${lihatAnggaran ? `<div><span>Anggaran disetujui</span><strong>${formatRupiah(totalDisetujui)}</strong></div>
-          <div><span>Sisa saldo</span><strong style="color:${totalDisetujui < totalTerpakai ? '#BE123C' : '#14532D'}">${formatRupiah(totalDisetujui - totalTerpakai)}</strong></div>` : ''}
+          <div><i class="bulat fa-solid fa-user-graduate" aria-hidden="true"></i><div><span>${mdEsc(labelPeserta)}</span><strong>${aktifPeserta.length}</strong></div></div>
+          <div><i class="bulat navy fa-solid fa-layer-group" aria-hidden="true"></i><div><span>Unit ekskul</span><strong>${state.ekskulList.length}</strong></div></div>
+          ${lihatAnggaran ? `<div><i class="bulat koral fa-solid fa-wallet" aria-hidden="true"></i><div><span>Anggaran disetujui</span><strong>${formatRupiah(totalDisetujui)}</strong></div></div>
+          <div><i class="bulat biru fa-solid fa-piggy-bank" aria-hidden="true"></i><div><span>Sisa saldo</span><strong style="color:${totalDisetujui < totalTerpakai ? '#BE123C' : '#0A7E7B'}">${formatRupiah(totalDisetujui - totalTerpakai)}</strong></div></div>` : ''}
         </section>
 
+        ${lihatAnggaran ? alurAjuanHTML(state.ajuanAnggaran.filter(a => a.tahun === tahun && dalamLingkup(a))) : ''}
+
         <div class="dua-kolom">
+          ${donatHadirHTML(state.presensi.filter(p => p.tahun === tahun && dalamLingkup(p)))}
           <section class="kotak">
             <div class="kotak-kepala"><h2>Peserta per ekskul</h2>${ekskulSaya && unit[0] ? `<span>dari kuota ${unit[0].kuota}</span>` : ''}</div>
             ${unit.length ? unit.map(u => `<div class="batang"><span>${mdEsc(u.nama)}</span><span class="lintasan"><i style="width:${Math.min(100, Math.round(u.n / terbanyak * 100))}%"></i></span><b>${u.n}</b></div>`).join('') : '<p class="kosong-info">Belum ada unit ekskul. Tambahkan lewat menu Master Ekskul &amp; Akun.</p>'}
@@ -762,6 +769,26 @@
           </section>
         </div>
       `;
+    }
+
+    function alurAjuanHTML(ajuan) {
+      if (!ajuan.length) return '';
+      const tahap = [['Menunggu Koordinator', 'Menunggu Koordinator'], ['Menunggu Kepsek', 'Menunggu Kepsek'], ['Disetujui Kepsek', 'Disetujui'], ['Ditolak', 'Ditolak']];
+      return `<section class="kotak"><div class="kotak-kepala"><h2>Alur ajuan anggaran</h2>${menuPeran().includes('anggaran') ? `<button type="button" onclick="navigate('anggaran')">Lihat ajuan</button>` : ''}</div>
+        <div class="alur">${tahap.map(([st, label]) => { const x = ajuan.filter(a => a.status === st); return `<div><b>${label}<small>${x.length} ajuan</small></b><span>${formatRupiah(x.reduce((s, a) => s + Number(a.nominal), 0))}</span></div>`; }).join('')}</div></section>`;
+    }
+
+    // Ringkasan kehadiran siswa bulan terakhir yang ada catatannya.
+    function donatHadirHTML(log) {
+      if (!log.length) return '';
+      const bulan = log.reduce((m, r) => (String(r.tanggal) > m ? String(r.tanggal) : m), '').slice(0, 7);
+      const isi = log.filter(r => String(r.tanggal).slice(0, 7) === bulan);
+      const bagian = [['Hadir', '#0A7E7B'], ['Izin', '#2F6FC4'], ['Sakit', '#F2B134'], ['Alpa', '#F9624E']].map(([nama, warna]) => ({ nama, warna, n: isi.filter(r => (nama === 'Alpa' ? !['Hadir', 'Izin', 'Sakit'].includes(r.status) : r.status === nama)).length }));
+      let dari = 0;
+      const irisan = bagian.map(b => { const ke = dari + b.n / isi.length * 100, s = `${b.warna} ${dari.toFixed(2)}% ${ke.toFixed(2)}%`; dari = ke; return s; }).join(', ');
+      return `<section class="kotak"><div class="kotak-kepala"><h2>Kehadiran siswa</h2><span>${mdEsc(isi[0].bulan || bulan)}</span></div>
+        <div class="donat-baris"><div class="donat" style="background:conic-gradient(${irisan})"><div><strong>${Math.round(bagian[0].n / isi.length * 100)}%</strong><small>hadir</small></div></div>
+        <div class="donat-ket">${bagian.map(b => `<div><i style="background:${b.warna}"></i><span>${b.nama}</span><b>${b.n}</b></div>`).join('')}</div></div></section>`;
     }
 
     // Dua ekskul bernama sama dibedakan dengan ID-nya.
@@ -2824,7 +2851,7 @@
             type: 'bar',
             data: {
               labels: siswaKelas.length > 0 ? siswaKelas.map(s => s.nama + ' • ' + getEkskulById(s.ekskulId).nama) : ['Belum ada siswa'],
-              datasets: [{ label: 'Persentase Kehadiran (%)', data: siswaKelas.map(persenKehadiran), backgroundColor: '#2F7A4B', borderRadius: 8 }]
+              datasets: [{ label: 'Persentase Kehadiran (%)', data: siswaKelas.map(persenKehadiran), backgroundColor: '#14A3A0', borderRadius: 8 }]
             },
             options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
           });
@@ -4376,7 +4403,7 @@
       const skala = merekLogo ? document.getElementById('merekSkala').value / 100 : 1;
       ['merekKotak', 'merekBulat'].forEach(id => {
         const c = document.getElementById(id);
-        if (c) c.getContext('2d').drawImage(Merek.lukis(gambar, 192, merekLogo || tersimpan ? warna : '#14532D', skala), 0, 0);
+        if (c) c.getContext('2d').drawImage(Merek.lukis(gambar, 192, merekLogo || tersimpan ? warna : '#0A7E7B', skala), 0, 0);
       });
     }
 

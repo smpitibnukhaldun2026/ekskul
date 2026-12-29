@@ -1,4 +1,4 @@
-# Appweb Ekskul — PWA (tampilan 2.7.0, backend 2.6.0)
+# Appweb Ekskul — PWA (tampilan 2.8.0, backend 2.6.0)
 
 Frontend PWA di GitHub Pages + backend Google Apps Script + Google Sheets.
 

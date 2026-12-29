@@ -3,7 +3,7 @@
  * dan apple-touch-icon (iPhone). Berkas hasilnya disimpan di cache "ekskul-merek"
  * lalu disajikan oleh sw.js, karena GitHub Pages tidak bisa menulis berkas. */
 window.Merek = (function () {
-  const BAWAAN = { nama: 'Appweb Ekskul', ikon: '', warna: '#14532D' };
+  const BAWAAN = { nama: 'Appweb Ekskul', ikon: '', warna: '#0B2447' };
   const KUNCI = 'appweb_ekskul_merek_v1';
   const CACHE = 'ekskul-merek';
   const BATAS_KARAKTER = 40000; // satu sel Google Sheets maksimal 50.000
