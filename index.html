@@ -17,7 +17,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="./css/app.css">
   <script src="./js/config.js"></script>
@@ -734,12 +734,16 @@
         tambah(pembinaMenunggu().length, 'pembina menunggu persetujuan akun', 'Mendaftar sendiri lewat SSO atau Google', 'Periksa pembina', "navigate('master')");
         tambah(pembinaTanpaAkun().length, 'pembina belum punya akun login', 'Username dan sandinya dibuatkan otomatis', 'Buka Master Ekskul', "state.masterTab='ekskul'; navigate('master')");
       }
-      const unit = ekskulTerlihat().map(e => ({ nama: namaEkskulJelas(e.id), n: aktifPeserta.filter(p => p.ekskulId === e.id).length, kuota: Number(e.kuota) || 0 })).sort((a, b) => b.n - a.n);
-      const terbanyak = Math.max(1, ...(ekskulSaya ? unit.map(u => u.kuota) : unit.map(u => u.n)));
+      const unit = ekskulTerlihat().map(e => ({ id: e.id, nama: e.nama, pembina: e.pembina, jadwal: e.jadwal, n: aktifPeserta.filter(p => p.ekskulId === e.id).length, kuota: Number(e.kuota) || 0 }));
       const serapan = computeRekapBulanan(tahun, 'Semua').filter(x => x.totalAjuan || x.totalTerpakai).sort((a, b) => b.totalAjuan - a.totalAjuan);
 
       el.innerHTML = `
-        <div class="sapaan"><h2>Selamat datang, ${mdEsc((ROLE_PROFILES[role] || {}).fullName || (ROLE_PROFILES[role] || {}).name || role)}</h2><p>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
+        <section class="spanduk">
+          <div><h2>Selamat datang, ${mdEsc((ROLE_PROFILES[role] || {}).fullName || (ROLE_PROFILES[role] || {}).name || role)}</h2>
+            <p>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+            <ul><li>Tahun ajaran ${labelTahunAjaran(tahun)}</li><li>Semester ${mdEsc(state.pengaturan.semesterAktif)}</li><li>Pendaftaran ${state.pengaturan.statusPendaftaran === 'Buka' ? 'dibuka' : 'ditutup'}</li></ul></div>
+          <div class="spanduk-hias" aria-hidden="true"><i class="fa-solid fa-volleyball"></i><i class="fa-solid fa-flask"></i><i class="fa-solid fa-book-open"></i><i class="fa-solid fa-star"></i></div>
+        </section>
         ${tindakan.length ? `<section class="tindakan" aria-label="Perlu tindakan"><h2>Perlu tindakan Anda</h2>
           ${tindakan.map((t, i) => `<div><p><strong>${mdEsc(t.teks)}</strong><span>${mdEsc(t.ket)}</span></p><button type="button" class="tombol ${i ? '' : 'utama'}" onclick="${t.aksi}">${t.tombol}</button></div>`).join('')}
         </section>` : ''}
@@ -751,29 +755,47 @@
           <div><i class="bulat biru fa-solid fa-piggy-bank" aria-hidden="true"></i><div><span>Sisa saldo</span><strong style="color:${totalDisetujui < totalTerpakai ? '#BE123C' : '#0A7E7B'}">${formatRupiah(totalDisetujui - totalTerpakai)}</strong></div></div>` : ''}
         </section>
 
+        <section class="kotak">
+          <div class="kotak-kepala"><h2>${ekskulSaya ? 'Ekskul Anda' : 'Ekskul dan peserta'}</h2>${role === 'Koordinator' ? `<button type="button" onclick="state.masterTab='ekskul'; navigate('master')">Kelola ekskul</button>` : ''}</div>
+          ${unit.length ? `<div class="ekskul-kisi">${unit.map(e => `
+            <article class="ekskul-ubin" style="--w:${gayaEkskul(e).warna}">
+              ${ikonEkskul(e)}<h3>${mdEsc(e.nama)}</h3><small>${mdEsc(e.pembina && e.pembina !== '-' ? e.pembina : 'Pembina belum diisi')}${e.jadwal && e.jadwal !== '-' ? '<br>' + mdEsc(e.jadwal) : ''}</small>
+              <div class="ekskul-isi"><div><span><b>${e.n}</b> peserta</span><span>kuota ${e.kuota}</span></div><span class="lintasan"><i style="width:${Math.min(100, Math.round(e.n / (e.kuota || 1) * 100))}%"></i></span></div>
+            </article>`).join('')}</div>` : kosongHTML('fa-people-group', '', 'Belum ada ekskul', 'Tambahkan lewat menu Master Ekskul & Akun.')}
+        </section>
+
         ${lihatAnggaran ? alurAjuanHTML(state.ajuanAnggaran.filter(a => a.tahun === tahun && dalamLingkup(a))) : ''}
 
-        <div class="dua-kolom">
+        <div class="tiga-kolom">
           ${donatHadirHTML(state.presensi.filter(p => p.tahun === tahun && dalamLingkup(p)))}
-          <section class="kotak">
-            <div class="kotak-kepala"><h2>Peserta per ekskul</h2>${ekskulSaya && unit[0] ? `<span>dari kuota ${unit[0].kuota}</span>` : ''}</div>
-            ${unit.length ? unit.map(u => `<div class="batang"><span>${mdEsc(u.nama)}</span><span class="lintasan"><i style="width:${Math.min(100, Math.round(u.n / terbanyak * 100))}%"></i></span><b>${u.n}</b></div>`).join('') : '<p class="kosong-info">Belum ada unit ekskul. Tambahkan lewat menu Master Ekskul &amp; Akun.</p>'}
-          </section>
           ${lihatAnggaran ? `<section class="kotak">
-            <div class="kotak-kepala"><h2>Anggaran terpakai</h2>${menuPeran().includes('rekap') ? `<button type="button" onclick="navigate('rekap')">Lihat rekap</button>` : ''}</div>
-            ${serapan.length ? serapan.map(x => `<div class="serapan"><div><span>${mdEsc(namaEkskulJelas(x.ekskulId))}</span><span><b>${formatRupiah(x.totalTerpakai)}</b> <small>dari ${formatRupiah(x.totalAjuan)}</small></span></div><span class="lintasan tipis ${x.totalTerpakai > x.totalAjuan ? 'lebih' : ''}"><i style="width:${x.totalAjuan ? Math.min(100, Math.round(x.totalTerpakai / x.totalAjuan * 100)) : 100}%"></i></span></div>`).join('') : '<p class="kosong-info">Belum ada anggaran yang disetujui atau belanja yang dicatat.</p>'}
-          </section>` : ''}
-          ${lihatAnggaran ? `<section class="kotak">
-            <div class="kotak-kepala"><h2>Belanja terbaru</h2>${menuPeran().includes('belanja') ? `<button type="button" onclick="navigate('belanja')">Lihat semua</button>` : ''}</div>
-            <div>${belanjaPeran.slice(0, 5).map(b => `<div class="baris-info"><div>${mdEsc(b.uraian)}<small>${mdEsc(namaEkskulJelas(b.ekskulId))}, ${mdEsc(b.tanggal)}</small></div><b>${formatRupiah(b.nominal)}</b></div>`).join('') || '<p class="kosong-info">Belum ada belanja yang dicatat.</p>'}</div>
-          </section>` : ''}
-          <section class="kotak">
-            <div class="kotak-kepala"><h2>Pembina dan jadwal</h2></div>
-            <div>${state.ekskulList.map(e => `<div class="baris-info"><div>${mdEsc(e.nama)}<small>${mdEsc(e.pembina)}</small></div><b>${mdEsc(e.jadwal && e.jadwal !== '-' ? e.jadwal : 'Jadwal belum diisi')}</b></div>`).join('') || '<p class="kosong-info">Belum ada unit ekskul.</p>'}</div>
+            <div class="kotak-kepala"><h2>Anggaran terpakai</h2>${serapan.length && menuPeran().includes('rekap') ? `<button type="button" onclick="navigate('rekap')">Lihat rekap</button>` : ''}</div>
+            ${serapan.length ? serapan.map(x => `<div class="serapan"><div><span>${mdEsc(namaEkskulJelas(x.ekskulId))}</span><span><b>${formatRupiah(x.totalTerpakai)}</b> <small>dari ${formatRupiah(x.totalAjuan)}</small></span></div><span class="lintasan tipis ${x.totalTerpakai > x.totalAjuan ? 'lebih' : ''}"><i style="width:${x.totalAjuan ? Math.min(100, Math.round(x.totalTerpakai / x.totalAjuan * 100)) : 100}%"></i></span></div>`).join('')
+              : kosongHTML('fa-wallet', 'koral', 'Belum ada anggaran disetujui', 'Muncul di sini setelah kepala sekolah menyetujui ajuan.', menuPeran().includes('anggaran') ? ['Buka ajuan', "navigate('anggaran')"] : null)}
           </section>
+          <section class="kotak">
+            <div class="kotak-kepala"><h2>Belanja terbaru</h2>${belanjaPeran.length && menuPeran().includes('belanja') ? `<button type="button" onclick="navigate('belanja')">Lihat semua</button>` : ''}</div>
+            ${belanjaPeran.length ? `<div>${belanjaPeran.slice(0, 5).map(b => `<div class="baris-info"><div>${mdEsc(b.uraian)}<small>${mdEsc(namaEkskulJelas(b.ekskulId))}, ${mdEsc(b.tanggal)}</small></div><b>${formatRupiah(b.nominal)}</b></div>`).join('')}</div>`
+              : kosongHTML('fa-receipt', 'biru', 'Belum ada belanja', 'Nota yang dicatat pembina akan tampil di sini.', menuPeran().includes('belanja') ? ['Catat belanja', "navigate('belanja')"] : null)}
+          </section>` : ''}
         </div>
       `;
     }
+
+    /* Ikon dipilih dari nama ekskul, warnanya bergiliran menurut urutan di Master Ekskul. */
+    const IKON_EKSKUL = [[/voli|volley/, 'volleyball'], [/futsal|bola kaki|sepak/, 'futbol'], [/basket/, 'basketball'], [/bulu ?tangkis|badminton|tenis/, 'table-tennis-paddle-ball'], [/panah/, 'bullseye'],
+      [/pmr|palang|kesehatan|uks/, 'kit-medical'], [/tahfi|qur|tilawah|rohis/, 'book-quran'], [/cook|masak|boga/, 'utensils'], [/robot|koding|coding|komputer/, 'robot'], [/kir\b|ilmiah|sains|science/, 'flask'], [/news|jurnal|media/, 'newspaper'],
+      [/english|bahasa|arab/, 'language'], [/pramuka/, 'campground'], [/pas[kj]|baris/, 'flag'], [/tari|teater|seni|drama/, 'masks-theater'], [/musik|band|paduan|nasyid|marawis/, 'music'], [/silat|karate|taekwondo/, 'hand-fist'], [/renang/, 'person-swimming'], [/gambar|lukis|kaligrafi/, 'palette']];
+    const WARNA_EKSKUL = ['#0A7E7B', '#2F6FC4', '#D9472F', '#7A4FC2', '#B7791F', '#1F7A4D', '#C2417C', '#0B4A6B'];
+    function gayaEkskul(e) {
+      const nama = kunciNama(e.nama), ada = IKON_EKSKUL.find(([pola]) => pola.test(nama));
+      // Ekskul bernama sama memakai warna yang sama.
+      const urut = [...new Set(state.ekskulList.map(x => kunciNama(x.nama)))].indexOf(nama);
+      return { ikon: ada ? ada[1] : 'star', warna: WARNA_EKSKUL[Math.max(0, urut) % WARNA_EKSKUL.length] };
+    }
+    const ikonEkskul = e => { const g = gayaEkskul(e); return `<i class="ikon-ekskul fa-solid fa-${g.ikon}" style="--w:${g.warna}" aria-hidden="true"></i>`; };
+
+    const kosongHTML = (ikon, warna, judul, isi, aksi) => `<div class="kosong-kotak ${warna}"><i class="fa-solid ${ikon}" aria-hidden="true"></i><strong>${mdEsc(judul)}</strong><span>${mdEsc(isi)}</span>${aksi ? `<button type="button" class="tombol" onclick="${aksi[1]}">${aksi[0]}</button>` : ''}</div>`;
 
     function alurAjuanHTML(ajuan) {
       if (!ajuan.length) return '';
@@ -784,7 +806,7 @@
 
     // Ringkasan kehadiran siswa bulan terakhir yang ada catatannya.
     function donatHadirHTML(log) {
-      if (!log.length) return '';
+      if (!log.length) return `<section class="kotak"><div class="kotak-kepala"><h2>Kehadiran siswa</h2></div>${kosongHTML('fa-clipboard-check', '', 'Belum ada kehadiran', 'Persentase hadir muncul setelah pertemuan pertama dicatat.', menuPeran().includes('presensi') ? ['Buka daftar hadir', "navigate('presensi')"] : null)}</section>`;
       const bulan = log.reduce((m, r) => (String(r.tanggal) > m ? String(r.tanggal) : m), '').slice(0, 7);
       const isi = log.filter(r => String(r.tanggal).slice(0, 7) === bulan);
       const bagian = [['Hadir', '#0A7E7B'], ['Izin', '#2F6FC4'], ['Sakit', '#F2B134'], ['Alpa', '#F9624E']].map(([nama, warna]) => ({ nama, warna, n: isi.filter(r => (nama === 'Alpa' ? !['Hadir', 'Izin', 'Sakit'].includes(r.status) : r.status === nama)).length }));
@@ -3393,7 +3415,7 @@
                 <tbody class="divide-y divide-slate-100">
                   ${state.ekskulList.length === 0 ? `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada unit ekstrakurikuler. Klik <strong>Tambah Ekskul</strong> untuk menambahkan.</td></tr>` : state.ekskulList.map(e => `
                     <tr>
-                      <td class="py-3 px-4"><strong class="text-slate-800">${mdEsc(e.nama)}</strong><div class="text-slate-500">${mdEsc(e.id)}${e.kategori && e.kategori !== '-' ? ', ' + mdEsc(e.kategori) : ''}</div></td>
+                      <td class="py-3 px-4"><div class="ekskul-sel">${ikonEkskul(e)}<div><strong class="text-slate-800">${mdEsc(e.nama)}</strong><div class="text-slate-500">${mdEsc(e.id)}${e.kategori && e.kategori !== '-' ? ', ' + mdEsc(e.kategori) : ''}</div></div></div></td>
                       <td class="py-3 px-4">${e.pembina}${akunPembina(e.id) ? `<div class="text-slate-500">Login: ${mdEsc(akunPembina(e.id).username)}</div>` : '<div class="text-amber-700 font-semibold">Belum punya akun</div>'}</td>
                       <td class="py-3 px-4">${e.jadwal}</td>
                       <td class="py-3 px-4 isi-kuota">${isiEkskul(e.id)} dari ${e.kuota}<span class="lintasan"><i style="width:${Math.min(100, Math.round(isiEkskul(e.id) / (Number(e.kuota) || 1) * 100))}%"></i></span></td>
