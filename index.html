@@ -453,6 +453,7 @@
       ['ekskulList', 'pendaftaran', 'presensi', 'presensiPembina', 'penilaian', 'ajuanAnggaran', 'laporanBelanja', 'usersList', 'honor']
         .forEach(k => { if (Array.isArray(d[k])) state[k] = d[k]; });
       state.folderKwitansi = d.folderKwitansi || '';
+      state.jkSaya = d.jkSaya || '';
       state.siswaKelas = Array.isArray(d.siswaKelas) ? d.siswaKelas : null; // null = bukan wali kelas, atau server belum diperbarui
       if (d.pengaturan) Merek.terapkan(Merek.dariPengaturan(state.pengaturan));
       saveState();
@@ -2992,13 +2993,21 @@
     const pilihWali = { cari: '', saring: '' };
 
     // Setiap siswa kelas ini beserta pendaftaran tahun berjalan (yang ditolak dianggap belum memilih).
+    /* Ekskul khusus ikhwan (L) / akhwat (P) dikenali dari namanya, sama seperti di HakAkses.gs. */
+    function kelompokEkskul(nama) {
+      const l = /\b(ikh?wan|ihwan|putra|laki)/i.test(nama), p = /\b(akh?wat|ahwat|putri|perempuan)/i.test(nama);
+      return l === p ? '' : l ? 'L' : 'P';
+    }
+    const namaKelompok = jk => (jk === 'L' ? 'Ikhwan' : jk === 'P' ? 'Akhwat' : '');
+    const cocokKelompok = (jk, e) => !jk || !kelompokEkskul(e.nama) || kelompokEkskul(e.nama) === jk;
+
     function siswaPilihan() {
-      return (state.siswaKelas || []).map(s => ({ nis: s.nis, nama: s.nama, daftar: state.pendaftaran.filter(p => p.tahun === state.pengaturan.tahunAktif && p.status !== 'Ditolak' && kunciNama(p.nis) === kunciNama(s.nis)) }))
+      return (state.siswaKelas || []).map(s => ({ nis: s.nis, nama: s.nama, jk: s.jk || '', daftar: state.pendaftaran.filter(p => p.tahun === state.pengaturan.tahunAktif && p.status !== 'Ditolak' && kunciNama(p.nis) === kunciNama(s.nis)) }))
         .sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
     }
 
-    function opsiEkskulWali(dipilih) {
-      return (dipilih ? '' : '<option value="">Pilih ekskul...</option>') + state.ekskulList.map(e => {
+    function opsiEkskulWali(dipilih, jk) {
+      return (dipilih ? '' : '<option value="">Pilih ekskul...</option>') + state.ekskulList.filter(e => e.id === dipilih || cocokKelompok(jk, e)).map(e => {
         const sisa = Math.max(0, (Number(e.kuota) || 0) - (Number(e.terisi) || 0)), ini = e.id === dipilih;
         const pembina = e.pembina && e.pembina !== '-' ? ' – ' + e.pembina.split(',')[0] : '';
         return `<option value="${mdEsc(e.id)}" ${ini ? 'selected' : ''} ${!ini && !sisa ? 'disabled' : ''}>${mdEsc(e.nama + pembina)}${ini ? '' : sisa ? ' (sisa ' + sisa + ')' : ' (penuh)'}</option>`;
@@ -3011,8 +3020,10 @@
       const semua = siswaPilihan();
       if (!semua.length) return kepala('<p class="kosong-info">Belum ada akun siswa di kelas ini. Hubungi koordinator.</p>');
       const sudah = semua.filter(s => s.daftar.length).length;
+      const tanpaJk = state.ekskulList.some(e => kelompokEkskul(e.nama)) ? semua.filter(s => !s.jk).length : 0;
       return kepala(`
         <p class="text-slate-500">Pilih ekskul lewat kotak di samping nama siswa. Pilihan langsung tersimpan dan aktif.</p>
+        ${tanpaJk ? `<p class="kosong-info">Jenis kelamin ${tanpaJk} siswa belum tercatat, jadi ekskul ikhwan dan akhwat masih tampil semua untuk mereka. Periksa sebelum memilih.</p>` : ''}
         <div class="hadir-saring">
           <input type="search" aria-label="Cari nama siswa" placeholder="Cari nama siswa" value="${mdEsc(pilihWali.cari)}" oninput="pilihWali.cari=this.value; saringWali();" />
           <select id="waliSaring" aria-label="Tampilkan" onchange="pilihWali.saring=this.value; saringWali();">
@@ -3021,10 +3032,11 @@
           <div class="hadir-jumlah"><span><strong>${sudah} dari ${semua.length} siswa</strong> sudah punya ekskul</span></div>
         </div>
         ${semua.map(s => `<div class="hadir-siswa wali-siswa" data-cari="${mdEsc(kunciNama(s.nama + ' ' + s.nis))}" data-status="${s.daftar.length ? 'sudah' : 'belum'}">
-          <div><strong>${mdEsc(s.nama)}</strong><span>${mdEsc(s.nis)}</span></div>
+          <div><strong>${mdEsc(s.nama)}</strong><span>${[namaKelompok(s.jk), mdEsc(s.nis)].filter(Boolean).join(' · ')}</span></div>
           <div class="wali-pilih">${(s.daftar.length ? s.daftar : [null]).map(d => `
-            <select aria-label="Ekskul ${mdEsc(s.nama)}" data-nis="${mdEsc(s.nis)}" data-daftar="${d ? mdEsc(d.id) : ''}" class="${d ? '' : 'belum'}" onchange="ubahEkskulWali(this)">${opsiEkskulWali(d ? d.ekskulId : '')}</select>
-            ${d && d.status !== 'Aktif' ? `<button type="button" class="tombol" data-daftar="${mdEsc(d.id)}" onclick="simpanEkskulWali('${mdEsc(s.nis)}', this.dataset.daftar, '${mdEsc(d.ekskulId)}')">Setujui</button>` : ''}`).join('')}</div>
+            <select aria-label="Ekskul ${mdEsc(s.nama)}" data-nis="${mdEsc(s.nis)}" data-daftar="${d ? mdEsc(d.id) : ''}" class="${d ? '' : 'belum'}" onchange="ubahEkskulWali(this)">${opsiEkskulWali(d ? d.ekskulId : '', s.jk)}</select>
+            ${d && !cocokKelompok(s.jk, getEkskulById(d.ekskulId)) ? `<p class="wali-salah">Ekskul ini khusus ${namaKelompok(kelompokEkskul(getEkskulById(d.ekskulId).nama)).toLowerCase()}. Pilih yang sesuai.</p>` : ''}
+            ${d && d.status !== 'Aktif' && cocokKelompok(s.jk, getEkskulById(d.ekskulId)) ? `<button type="button" class="tombol" data-daftar="${mdEsc(d.id)}" onclick="simpanEkskulWali('${mdEsc(s.nis)}', this.dataset.daftar, '${mdEsc(d.ekskulId)}')">Setujui</button>` : ''}`).join('')}</div>
         </div>`).join('')}
         <p class="wali-kosong kosong-info" hidden>Tidak ada siswa yang cocok.</p>`);
     }
@@ -3044,12 +3056,24 @@
     function ubahEkskulWali(sel) {
       const { nis, daftar } = sel.dataset, baru = sel.value, d = daftar && state.pendaftaran.find(p => p.id === daftar);
       if (!baru) return;
-      if (!d) return simpanEkskulWali(nis, '', baru);
-      sel.value = d.ekskulId; // kembali dulu; berubah setelah dikonfirmasi
-      const a = getEkskulById(d.ekskulId), b = getEkskulById(baru);
+      const siswa = (state.siswaKelas || []).find(s => s.nis === nis) || {}, b = getEkskulById(baru), khusus = !siswa.jk && kelompokEkskul(b.nama);
+      const ingat = khusus ? `<p class="kosong-info">Jenis kelamin ${mdEsc(siswa.nama)} belum tercatat. Pastikan siswa ini memang <strong>${namaKelompok(khusus).toLowerCase()}</strong>.</p>` : '';
+      if (!d && !khusus) return simpanEkskulWali(nis, '', baru);
+      sel.value = d ? d.ekskulId : ''; // kembali dulu; berubah setelah dikonfirmasi
+      if (!d) {
+        openCrudModal('Pilih ' + mdEsc(b.nama) + '?', 'fa-people-group', `
+        <div class="space-y-3 text-sm">
+          <p><strong>${mdEsc(siswa.nama)}</strong> akan masuk <strong>${mdEsc(b.nama)}</strong>.</p>${ingat}
+          <button type="button" id="waliPindah" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold cursor-pointer">Ya, benar</button>
+          <button type="button" onclick="closeCrudModal()" class="w-full py-2.5 rounded-xl bg-slate-100 font-bold cursor-pointer">Batal</button>
+        </div>`);
+        document.getElementById('waliPindah').onclick = () => { closeCrudModal(); simpanEkskulWali(nis, '', baru); };
+        return;
+      }
+      const a = getEkskulById(d.ekskulId);
       openCrudModal('Pindahkan ekskul?', 'fa-right-left', `
         <div class="space-y-3 text-sm">
-          <p><strong>${mdEsc(d.nama)}</strong> akan pindah dari <strong>${mdEsc(a.nama)}</strong> ke <strong>${mdEsc(b.nama)}</strong>. Catatan kehadiran dan nilai di ekskul lama tetap tersimpan.</p>
+          <p><strong>${mdEsc(d.nama)}</strong> akan pindah dari <strong>${mdEsc(a.nama)}</strong> ke <strong>${mdEsc(b.nama)}</strong>. Catatan kehadiran dan nilai di ekskul lama tetap tersimpan.</p>${ingat}
           <button type="button" id="waliPindah" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold cursor-pointer">Ya, pindahkan</button>
           <button type="button" onclick="closeCrudModal()" class="w-full py-2.5 rounded-xl bg-slate-100 font-bold cursor-pointer">Batal</button>
         </div>`);
@@ -3157,7 +3181,7 @@
           <section class="pilih-lagi">
             <h2>Saatnya memilih ekskul lagi</h2>
             <p>Tahun ajaran ${labelTahunAjaran(state.pengaturan.tahunAktif)} sudah dimulai. Tahun lalu kamu ikut <strong>${terakhir.map(r => getEkskulById(r.ekskulId).nama).join(', ')}</strong>. Kamu boleh lanjut atau pindah ke ekskul lain di daftar bawah.</p>
-            <div>${terakhir.filter(r => state.ekskulList.some(e => e.id === r.ekskulId)).map(r => `<button type="button" onclick="openDaftarSiswaModal('${r.ekskulId}')">Lanjut di ${getEkskulById(r.ekskulId).nama}</button>`).join('')}</div>
+            <div>${terakhir.filter(r => state.ekskulList.some(e => e.id === r.ekskulId && cocokKelompok(state.jkSaya, e))).map(r => `<button type="button" onclick="openDaftarSiswaModal('${r.ekskulId}')">Lanjut di ${getEkskulById(r.ekskulId).nama}</button>`).join('')}</div>
           </section>` : `
           <section class="pilih-lagi tutup"><h2>Pendaftaran belum dibuka</h2><p>Kamu bisa memilih ekskul tahun ajaran ${labelTahunAjaran(state.pengaturan.tahunAktif)} setelah Koordinator membuka pendaftaran.</p></section>`) : '';
 
@@ -3224,7 +3248,7 @@
             <h3 class="text-base font-bold text-slate-800">Daftar Unit Ekstrakurikuler Tersedia</h3>
             ${state.ekskulList.length === 0 ? `<div class="py-8 text-center text-xs text-slate-400">Belum ada unit ekstrakurikuler yang dibuka oleh koordinator.</div>` : `
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                ${state.ekskulList.map(e => {
+                ${state.ekskulList.filter(e => cocokKelompok(state.jkSaya, e) || myRegs.some(r => r.ekskulId === e.id)).map(e => {
                   // Siswa hanya menerima datanya sendiri, jadi jumlah terisi dihitung server.
                   const aktifCnt = Number.isFinite(e.terisi) ? e.terisi : state.pendaftaran.filter(p => p.ekskulId === e.id && p.tahun === state.pengaturan.tahunAktif && p.status === 'Aktif').length;
                   const already = myRegs.find(r => r.ekskulId === e.id);
@@ -3997,7 +4021,7 @@
           <div>
             <label class="font-bold text-slate-700 block mb-1">Ganti Unit Ekstrakurikuler *</label>
             <select id="editDftEkskul" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold">
-              ${state.ekskulList.map(e => `<option value="${e.id}" ${e.id === p.ekskulId ? 'selected' : ''}>${e.nama} (${e.jadwal})</option>`).join('')}
+              ${state.ekskulList.filter(e => e.id === p.ekskulId || cocokKelompok(state.jkSaya, e)).map(e => `<option value="${e.id}" ${e.id === p.ekskulId ? 'selected' : ''}>${e.nama} (${e.jadwal})</option>`).join('')}
             </select>
           </div>
           <p class="text-[11px] text-slate-500">Catatan: Jika mengganti unit ekskul, status akan diperbarui menjadi <strong>Menunggu Verifikasi</strong>.</p>

@@ -517,3 +517,5 @@ body { letter-spacing: 0; }
 .arsip-ringkas { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 13px; }
 .arsip-ringkas button[disabled] { color: #526077; cursor: default; text-decoration: none; }
 @media (max-width: 767px) { td.uraian-hp { flex-wrap: wrap; } td.uraian-hp > span { flex: 1 0 100%; justify-content: flex-start; text-align: left; } .arsip-baris button, .arsip-baris a, .arsip-ringkas a, .arsip-ringkas button { min-height: 44px; } }
+
+.wali-salah { flex: 1 0 100%; margin: 0; color: #A83522; font-size: 13px; }

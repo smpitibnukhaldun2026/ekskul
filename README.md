@@ -81,7 +81,7 @@ Pembina yang belum punya akun cukup klik tombol Google yang sama, mengisi nama d
 Akun siswa dan wali kelas bisa diambil otomatis dari aplikasi Master Data Sekolah, dan guru bisa masuk dengan SSO.
 1. Di Apps Script, jalankan fungsi `siapkanMasterData` sekali (berkas `MasterData.gs`) dan beri izin, lalu deploy **Versi baru**.
 2. Di Master Data → **Aplikasi Konsumen** → **Tambah Aplikasi**. Centang kolom:
-   - Siswa: ID_Siswa, NIS, NISN, Nama_Lengkap, Kelas, Status_Aktif
+   - Siswa: ID_Siswa, NIS, NISN, Nama_Lengkap, Kelas, Status_Aktif, Jenis_Kelamin (untuk membatasi ekskul yang namanya memuat ikhwan/akhwat atau putra/putri)
    - Pegawai: ID_Pegawai, Nama_Lengkap, Email, Status_Kerja
    - Kelas: Nama_Kelas, ID_Wali, Nama_Wali, Email_Wali (perlu backend Master Data 1.11.0)
    Klik **Buat Kunci API** dan salin kuncinya.
