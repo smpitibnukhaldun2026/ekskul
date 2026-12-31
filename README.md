@@ -142,6 +142,7 @@ Buka Daftar Hadir → tab Presensi Guru / Pembina → kartu **Rekap honor pembin
 - Salah sandi 5 kali untuk satu akun → akun dikunci 15 menit.
 - Sandi kosong atau mudah ditebak (mis. `123456`) saat membuat/mengimpor akun diganti sandi acak yang tampil sekali.
 - Reset sandi oleh Koordinator langsung mengeluarkan perangkat yang masih login dengan sandi lama.
+- Foto nota dan PDF kwitansi disimpan di Google Drive akun sekolah: `Kwitansi Ekskul / 2026-2027 / 12 Desember / Nama Ekskul`. PDF hanya bisa dibuka akun sekolah, foto nota bisa dibuka lewat tautannya agar tampil di aplikasi.
 - Isian yang diawali `=`, `+`, `-`, `@` disimpan sebagai teks, tidak dijalankan sebagai rumus Sheets. Kolom nota hanya menerima gambar.
 - Fungsi editor: `resetSandiKoordinator` (lupa sandi), `rotasiSecretSesi` (semua orang login ulang), `bersihkanCache`.
 

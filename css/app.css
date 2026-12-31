@@ -507,3 +507,13 @@ body { letter-spacing: 0; }
 .wali-pilih select { flex: 1 1 240px; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid #C9D3E1; border-radius: 8px; background: #FFFFFF; font-size: 15px; font-weight: 500; cursor: pointer; }
 .wali-pilih select.belum { border-color: #F9A08F; background: #FFF6F4; color: #A83522; }
 @media (max-width: 767px) { .wali-pilih { flex: 1 0 100%; width: 100%; } .wali-pilih select { width: 100%; max-width: 100%; font-size: 16px; } }
+
+/* Arsip kwitansi di Google Drive */
+.arsip-baris { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; font-size: 12px; }
+.arsip-baris em { font-style: normal; color: #526077; }
+.arsip-baris em.ok { color: #08706E; font-weight: 600; }
+.arsip-baris em.gagal { color: #A83522; flex-basis: 100%; }
+.arsip-baris button, .arsip-baris a, .arsip-ringkas a, .arsip-ringkas button { min-height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: #0A7C7A; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.arsip-ringkas { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 13px; }
+.arsip-ringkas button[disabled] { color: #526077; cursor: default; text-decoration: none; }
+@media (max-width: 767px) { td.uraian-hp { flex-wrap: wrap; } td.uraian-hp > span { flex: 1 0 100%; justify-content: flex-start; text-align: left; } .arsip-baris button, .arsip-baris a, .arsip-ringkas a, .arsip-ringkas button { min-height: 44px; } }
